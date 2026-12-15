@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedido de Gibi · Turminha Legal</title>
+<style>
+:root{--ink:#1d1b3a;--soft:#5b5876;--y:#ffd23f;--r:#E63946;--b:#2b6cff;--card:#fff;--bg:#fff8e6;--line:#1d1b3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--y);border-bottom:4px solid var(--line);padding:18px 16px 16px;text-align:center}
+header h1{margin:0;font:900 30px/1.1 system-ui,sans-serif;letter-spacing:.02em;color:var(--r);-webkit-text-stroke:1.5px var(--ink)}
+header p{margin:6px 0 0;font-weight:700}
+main{max-width:620px;margin:0 auto;padding:16px 14px 120px}
+.prev{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;display:flex;align-items:center;gap:12px;border-bottom:2px dashed #e6d8a8;margin-bottom:12px}
+.prev svg{width:58px;height:100px;flex:none;background:#ffe58a;border:3px solid var(--line);border-radius:14px}
+.prev b{display:block;font-size:20px}.prev small{color:var(--soft);font-weight:700}
+.sec{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:12px}
+.sec>summary{cursor:pointer;list-style:none;font-weight:900;font-size:19px;padding:12px 0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:'▾';margin-left:auto}.sec:not([open])>summary::after{content:'▸'}
+.sec[open]{padding-bottom:14px}
+.sv{font-weight:700;font-size:13px;color:var(--soft)}
+.f+.f{margin-top:14px}
+.lb{display:block;font-weight:800;margin-bottom:6px}
+.gl{display:block;font-size:12px;font-weight:800;color:var(--soft);margin:2px 0 4px}
+.grp{margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:800;font-size:15px;padding:9px 14px;border-radius:999px;border:2.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--b);color:#fff}
+.sw{width:42px;height:42px;border-radius:50%;border:3px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:4px solid var(--r);outline-offset:2px}
+input[type=text],input[type=number],textarea,select{font:inherit;width:100%;padding:11px 12px;border:2.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.note{font-size:13px;color:var(--soft);margin:6px 0 0}
+.mem{border:2px solid #e3dcc6;border-radius:12px;padding:10px;margin-bottom:8px;display:grid;gap:8px}
+.mem .row>select{flex:1 1 140px;width:auto}.mem .row>input{flex:1 1 140px;width:auto}
+.fmt{display:grid;gap:8px}
+.pixbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#e9f9ee;border:2px solid #2bb24c;border-radius:14px;padding:12px}
+.pixbox b{font-size:17px;word-break:break-all}
+.fmt .chip{display:flex;justify-content:space-between;border-radius:14px;text-align:left}
+.go{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:3px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.go button{display:block;width:100%;max-width:620px;margin:0 auto;font:inherit;font-weight:900;font-size:19px;padding:14px;border-radius:14px;border:3px solid var(--line);background:#25D366;color:#0b2a14;cursor:pointer}
+.go small{display:block;text-align:center;font-weight:700;color:var(--soft);margin-top:4px}
+.err{color:var(--r);font-weight:800}
+.priv{font-size:12px;color:var(--soft);text-align:center;margin-top:18px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>TURMINHA LEGAL</h1><p>Monte o pedido do gibi em que seu filho é o herói ✨</p></header>
+<main>
+  <div class="prev" aria-live="polite"><svg id="pv" viewBox="-95 -370 190 376" aria-hidden="true"></svg><div><b id="pvNome">Seu herói</b><small id="pvInfo"></small></div></div>
+
+  <details class="sec" open><summary>1. Escolha a história <span class="sv" id="sv1"></span></summary>
+    <div id="c-hist"></div>
+    <div id="f-fut" hidden style="margin-top:12px">
+      <span class="lb">Quem vai ao jogo?</span><div id="c-futbebe"></div>
+      <label class="lb" for="timeNome" style="margin-top:12px">Nome do time do coração</label><input id="timeNome" type="text" maxlength="16" autocomplete="off" placeholder="Ex.: Estrela FC">
+      <span class="lb" style="margin-top:12px">Uniforme</span><div id="c-kit"></div>
+      <p class="note">Uniformes sem escudo. Vão ao jogo as 2 primeiras pessoas da família.</p></div>
+    <div id="f-sup" hidden style="margin-top:12px"><span class="lb">Cor da capa do super-herói</span><div id="c-capa"></div></div>
+    <div id="f-cen" hidden style="margin-top:12px">
+      <span class="lb">Quem vai à Central?</span><div id="c-cenbebe"></div>
+      <span class="lb" style="margin-top:12px">Quem da família trabalha na Central?</span><div id="c-ctrab"></div></div></details>
+
+  <details class="sec" open><summary>2. A criança <span class="sv" id="sv2"></span></summary>
+    <div class="f"><label class="lb" for="nome">Nome da criança (como vai aparecer no gibi)</label><input id="nome" type="text" maxlength="18" autocomplete="off" placeholder="Ex.: Ana"></div>
+    <div class="f" id="f-idade"><label class="lb" for="idade">Idade (2 a 10 anos)</label><input id="idade" type="number" min="2" max="10" inputmode="numeric" placeholder="Ex.: 5"></div>
+    <div class="f"><span class="lb">É</span><div class="row" id="c-gen"></div></div></details>
+
+  <details class="sec" open><summary>3. Rosto e cabelo <span class="sv" id="sv3"></span></summary>
+    <div class="f"><span class="lb">Cor da pele</span><div id="c-pele"></div></div>
+    <div class="f"><span class="lb">Cabelo</span><div id="c-cabelo"></div></div>
+    <div class="f"><span class="lb">Cor do cabelo</span><div id="c-ccab"></div></div>
+    <div class="f"><span class="lb">Cor dos olhos</span><div id="c-olhos"></div></div>
+    <div class="f"><span class="lb">Óculos</span><div id="c-oculos"></div></div></details>
+
+  <details class="sec"><summary>4. Corpo <span class="sv" id="sv4"></span></summary>
+    <div class="f"><span class="lb">Corpo</span><div id="c-corpo"></div></div>
+    <div class="f"><span class="lb">Altura</span><div id="c-altura"></div></div></details>
+
+  <details class="sec" open><summary>5. Roupa <span class="sv" id="sv5"></span></summary>
+    <div class="f"><span class="lb">Tipo de roupa</span><div id="c-roupa"></div></div>
+    <div class="f"><span class="lb">Cor da roupa</span><div id="c-croupa"></div></div></details>
+
+  <details class="sec"><summary>6. Inclusão (opcional) <span class="sv" id="sv6"></span></summary>
+    <div class="f"><div id="c-inc"></div></div></details>
+
+  <details class="sec"><summary>7. Família e amigos <span class="sv" id="sv7"></span></summary>
+    <p class="note" style="margin:0 0 10px">Até 4 pessoas que vão aparecer na história. Se quiser, descreva como elas são.</p>
+    <div id="fam"></div>
+    <button class="chip" id="addFam" type="button">+ Adicionar pessoa</button></details>
+
+  <details class="sec"><summary>8. Bichinho de estimação <span class="sv" id="sv8"></span></summary>
+    <div class="f"><div class="row" id="c-pet"></div>
+    <input id="petNome" type="text" maxlength="14" autocomplete="off" placeholder="Nome do bichinho (opcional)" aria-label="Nome do bichinho" style="margin-top:8px">
+    <div id="f-pet2"><span class="lb" style="margin-top:14px">Tem um segundo bichinho?</span><div class="row" id="c-pet2"></div>
+    <input id="petNome2" type="text" maxlength="14" autocomplete="off" placeholder="Nome do segundo bichinho (opcional)" aria-label="Nome do segundo bichinho" style="margin-top:8px"></div></div></details>
+
+  <details class="sec" open><summary>9. Pagamento <span class="sv" id="sv9"></span></summary>
+    <div class="f"><span class="lb">O que você recebe</span><div class="fmt" id="c-fmt"></div><p class="note">Você recebe <b>2 arquivos PDF</b> pelo WhatsApp: o gibi <b>colorido</b> e a versão <b>para colorir</b>. É só imprimir em casa.</p></div>
+    <div class="f pix"><span class="lb">Pague R$ 5,00 no Pix</span>
+      <div class="pixbox"><span>Chave Pix (e-mail):</span><b id="pixKey"></b><button type="button" class="chip" id="pixCopy">Copiar chave</button></div>
+      <p class="note">Depois de tocar em <b>Enviar pedido</b>, mande o <b>comprovante do Pix</b> na mesma conversa. O gibi chega em até 24 horas.</p></div>
+    <div class="f"><label class="lb" for="resp">Seu nome</label><input id="resp" type="text" maxlength="40" autocomplete="name" placeholder="Quem está fazendo o pedido"></div>
+    <div class="f" id="f-local" hidden><label class="lb" for="local">Bairro e cidade para entrega</label><input id="local" type="text" maxlength="60" placeholder="Ex.: Centro, Barra de São João"></div>
+    <div class="f"><label class="lb" for="obs">Observações (opcional)</label><textarea id="obs" maxlength="300" placeholder="Algum detalhe especial? Ex.: alimento que não gosta, presente para o aniversário dia 20…"></textarea></div></details>
+
+  <p class="priv">Os dados são usados só para montar o gibi e ficam na conversa do WhatsApp. Nada é guardado neste site.</p>
+</main>
+<div class="go"><button id="send" type="button">Enviar pedido pelo WhatsApp</button><small id="goInfo"></small></div>
+<script>
+{
+// ============================================================
+// >>> COLOQUE AQUI O SEU WHATSAPP: 55 + DDD + número, só números <<<
+const WHATS='5521966488617';
+// chave Pix que aparece no fim do formulário
+const PIX='betolegalbsj@gmail.com';
+// ============================================================
+const INK='#1d1b3a';
+const O=`stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
+const PELE=['#F9D7C0','#EDB98A','#D08B5B','#AE5D29','#7A4321','#4E2A14','#FFE3D3','#3B1E0F'];
+const PELE_N=['Muito clara','Clara','Morena clara','Morena','Morena escura','Negra','Rosada clara','Retinta'];
+const CAB=[['curto','Curto'],['cacheado','Cacheado'],['crespo','Crespo'],['longo','Longo'],['rabo','Rabo de cavalo'],['coque','Coque'],['trancas','Tranças'],['chanel','Chanel'],['raspado','Raspadinho'],['pelado','Totalmente careca']];
+const CAB_FAM=[...CAB.slice(0,-1),['careca','Careca (cabelo dos lados)'],CAB[CAB.length-1]];
+const CCAB=['#1f1611','#4a2a12','#7a4a22','#e2b04a','#b5482a','#d4d4d4','#f1d48a','#8a2e17','#ff70a6','#4a90e2','#f5f5f5'];
+const CCAB_N=['Preto','Castanho escuro','Castanho','Loiro','Ruivo','Grisalho','Loiro claro','Ruivo escuro','Rosa','Azul','Branco'];
+const OLHOS=['#6b3b1a','#222222','#3f7fd0','#3f9a5a','#b07a2a','#7d8a96'];
+const OLHOS_N=['Castanhos','Pretos','Azuis','Verdes','Mel','Cinza'];
+const ROUPA=[['camiseta','Camiseta e bermuda'],['calca','Camiseta e calça'],['vestido','Vestido'],['saia','Blusa e saia'],['jardineira','Jardineira'],['moletom','Moletom'],['regata','Regata e short'],['social','Camisa social e calça'],['uniforme','Uniforme escolar'],['macacao','Macacão']];
+// cor da calça de cada roupa comprida
+const PANTS={calca:'#2c3e7a',jardineira:'#3b6fb6',moletom:'#5a6270',social:'#2b2b33',uniforme:'#1d3fb0'};
+const CORPO=[['magro','Magro'],['medio','Médio'],['cheinho','Mais cheinho']];
+const ALTURA=[['baixo','Baixa'],['medio','Média'],['alto','Alta']];
+const CROUPA=['#E63946','#2b6cff','#ffb703','#2a9d8f','#9b5de5','#ff70a6','#ff8c42','#8b1e3f','#ffd6e0','#4caf50','#9bd17f','#1d3fb0','#8ecaff','#c9b6f2','#ffffff','#9aa3ad','#2b2b33','#c9a27e','#7a4a22','#fff3a0'];
+const CROUPA_N=['Vermelha','Azul','Amarela','Verde-água','Roxa','Rosa','Laranja','Vinho','Rosa-clarinho','Verde','Verde-claro','Azul-marinho','Azul-céu','Lilás','Branca','Cinza','Preta','Bege','Marrom','Amarelo-claro'];
+// Grupos para achar mais fácil na tela
+const G_CROUPA=[['Quentes',[0,7,6,2,19]],['Rosas e roxos',[5,8,4,13]],['Verdes',[3,9,10]],['Azuis',[1,11,12]],['Neutras',[14,15,16,17,18]]];
+const G_PELE=[['',[6,0,1,2,3,4,5,7]]];
+const G_CCAB=[['Naturais',[0,1,2,6,3,7,4,5,10]],['Divertidas',[8,9]]];
+const G_OLHOS=[['',[0,1,4,3,2,5]]];
+const G_CAB=[['Curtos',['curto','raspado','cacheado','crespo','pelado']],['Compridos',['longo','chanel','rabo','trancas','coque']]];
+const G_CAB_FAM=[['Curtos',['curto','raspado','cacheado','crespo','careca','pelado']],['Compridos',['longo','chanel','rabo','trancas','coque']]];
+const G_ROUPA=[['Dia a dia',['camiseta','calca','regata','moletom']],['Vestidos e saias',['vestido','saia']],['Especiais',['jardineira','macacao','social','uniforme']]];
+
+// Quem pode entrar no gibi junto com a criança (t = nome que aparece; own = usa o nome digitado no lugar do título)
+const REL={
+  mae:{t:'Mamãe',tipo:'adulto',def:{cabelo:'longo',roupa:'vestido',croupa:3,ccab:1,oculos:0}},
+  pai:{t:'Papai',tipo:'adulto',def:{cabelo:'curto',roupa:'camiseta',croupa:1,ccab:0,oculos:0}},
+  vovo_f:{t:'Vovó',tipo:'idoso',def:{cabelo:'coque',roupa:'vestido',croupa:4,ccab:5,oculos:1}},
+  vovo_m:{t:'Vovô',tipo:'idoso',def:{cabelo:'careca',roupa:'camiseta',croupa:3,ccab:5,oculos:1}},
+  tio:{t:'Tio',tipo:'adulto',def:{cabelo:'curto',roupa:'camiseta',croupa:3,ccab:0,oculos:0}},
+  tia:{t:'Tia',tipo:'adulto',def:{cabelo:'rabo',roupa:'vestido',croupa:2,ccab:1,oculos:0}},
+  irmao:{t:'Irmão',tipo:'crianca',own:1,def:{cabelo:'curto',roupa:'camiseta',croupa:1,ccab:1,oculos:0}},
+  irma:{t:'Irmã',tipo:'crianca',own:1,def:{cabelo:'longo',roupa:'vestido',croupa:5,ccab:1,oculos:0}},
+  amigo:{t:'Amigo',tipo:'crianca',own:1,def:{cabelo:'cacheado',roupa:'camiseta',croupa:0,ccab:0,oculos:0}},
+  amiga:{t:'Amiga',tipo:'crianca',own:1,def:{cabelo:'rabo',roupa:'vestido',croupa:2,ccab:3,oculos:0}}};
+
+let st={nome:'Ana',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,hist:'estrela',idade:5,
+  fam:[{rel:'vovo_f',nome:'Lúcia',pele:1,olhos:0,...REL.vovo_f.def}],pet:{tipo:'cao',nome:'Pipoca'}};
+if(!Array.isArray(st.fam))st.fam=[];
+st.fam=st.fam.filter(M=>M&&REL[M.rel]).slice(0,4);
+if(!st.pet||typeof st.pet!=='object')st.pet={tipo:'cao',nome:'Pipoca'};
+
+// INÍCIO FUNÇÃO: esc (protege o texto digitado antes de ir para o desenho)
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// FIM FUNÇÃO: esc
+
+// INÍCIO FUNÇÃO: nomeOk (arruma o nome: tira espaços e põe a 1ª letra maiúscula)
+function nomeOk(){let n=String(st.nome||'').replace(/\s+/g,' ').trim();if(!n)n='Ana';return n.charAt(0).toUpperCase()+n.slice(1)}
+// FIM FUNÇÃO: nomeOk
+
+// INÍCIO FUNÇÃO: g (escolhe a palavra de menino ou de menina)
+const g=(m,f)=>st.gen==='f'?f:m;
+// FIM FUNÇÃO: g
+
+// INÍCIO FUNÇÃO: wrap (quebra o texto em linhas para caber no balão)
+function wrap(t,m){const L=[];let c='';for(const x of t.split(' ')){if(!c)c=x;else if((c+' '+x).length<=m)c+=' '+x;else{L.push(c);c=x}}if(c)L.push(c);return L}
+// FIM FUNÇÃO: wrap
+
+// INÍCIO FUNÇÃO: balloon (balão de fala com rabinho apontando para quem fala)
+function balloon(x,y,w,t,tx,ty,fs=20){
+  const L=wrap(t,Math.max(6,Math.floor((w-30)/(fs*.53))));
+  const lh=fs*1.18,h=L.length*lh+22,cx=x+w/2,rx=Math.min(26,h/2);
+  if(ty>=y&&y+h>ty-6)y=Math.max(6,ty-6-h);
+  const up=ty<y,by=up?y:y+h,d=up?-1:1;
+  const bx=Math.max(x+rx+12,Math.min(x+w-rx-12,tx+(cx-tx)*.4));
+  let s=`<path d="M${bx-13},${by-3*d} L${tx},${ty} L${bx+13},${by-3*d}Z" fill="#fff" ${O}/>`+
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="#fff" ${O}/>`+
+    `<path d="M${bx-11},${by-4*d} L${bx+11},${by-4*d} L${bx},${by+5*d}Z" fill="#fff"/>`;
+  L.forEach((l,i)=>s+=`<text x="${cx}" y="${y+11+fs*.85+i*lh}" text-anchor="middle" class="bt" font-size="${fs}">${esc(l)}</text>`);
+  return s;
+}
+// FIM FUNÇÃO: balloon
+
+// INÍCIO FUNÇÃO: caption (caixinha amarela do narrador)
+function caption(t,x=10,y=10,w=300,bottom=false,fs=18){
+  const L=wrap(t,Math.floor((w-24)/(fs*.54))),lh=fs*1.2,h=L.length*lh+16;
+  if(bottom)y=y-h;
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFD23F" ${O}/>`;
+  L.forEach((l,i)=>s+=`<text x="${x+12}" y="${y+8+fs*.88+i*lh}" class="bt" font-size="${fs}">${esc(l)}</text>`);
+  return s;
+}
+// FIM FUNÇÃO: caption
+
+// INÍCIO FUNÇÃO: sky (céu noturno com estrelinhas)
+function sky(w,h,seed){
+  let r=seed*977+13;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+  let s=`<rect width="${w}" height="${h}" fill="url(#gN)"/>`;
+  const n=Math.round(w*h/7000);
+  for(let i=0;i<n;i++){const x=rnd()*w,y=rnd()*h*.75,z=rnd()*1.8+.6;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${z.toFixed(1)}" fill="#fff" opacity="${(.5+rnd()*.5).toFixed(2)}"/>`}
+  return s;
+}
+// FIM FUNÇÃO: sky
+
+// INÍCIO FUNÇÃO: ground (chão de grama)
+const ground=(w,h,y,c='#2f6e46')=>`<path d="M-5,${y} Q${w*.3},${y-28} ${w*.6},${y} T${w+5},${y-8} V${h+5} H-5Z" fill="${c}" ${O}/>`;
+// FIM FUNÇÃO: ground
+
+// INÍCIO FUNÇÃO: moon (lua cheia)
+const moon=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r*1.6}" fill="url(#gG)" opacity=".5"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff4c2" ${O}/><circle cx="${x-r*.3}" cy="${y-r*.2}" r="${r*.18}" fill="#efe0a0"/><circle cx="${x+r*.3}" cy="${y+r*.3}" r="${r*.12}" fill="#efe0a0"/>`;
+// FIM FUNÇÃO: moon
+
+// INÍCIO FUNÇÃO: tree (árvore)
+const tree=(x,y,s)=>`<rect x="${x-9*s}" y="${y-70*s}" width="${18*s}" height="${72*s}" fill="#7a4a22" ${O}/><circle cx="${x-30*s}" cy="${y-70*s}" r="${30*s}" fill="#2e7d4f" ${O}/><circle cx="${x+30*s}" cy="${y-70*s}" r="${30*s}" fill="#2e7d4f" ${O}/><circle cx="${x}" cy="${y-100*s}" r="${42*s}" fill="#38935c" ${O}/>`;
+// FIM FUNÇÃO: tree
+
+// INÍCIO FUNÇÃO: bush (moita)
+const bush=(x,y)=>`<circle cx="${x-22}" cy="${y}" r="22" fill="#3a8a55" ${O}/><circle cx="${x+22}" cy="${y}" r="22" fill="#3a8a55" ${O}/><circle cx="${x}" cy="${y-14}" r="26" fill="#45a063" ${O}/>`;
+// FIM FUNÇÃO: bush
+
+// INÍCIO FUNÇÃO: house (casinha com janela acesa)
+const house=(x,y)=>`<rect x="${x}" y="${y-100}" width="150" height="100" fill="#f4a261" ${O}/><path d="M${x-15},${y-100} L${x+75},${y-165} L${x+165},${y-100}Z" fill="#c1440e" ${O}/><rect x="${x+20}" y="${y-80}" width="40" height="40" fill="#ffd84d" ${O}/><rect x="${x+90}" y="${y-62}" width="36" height="62" fill="#8a5a2b" ${O}/>`;
+// FIM FUNÇÃO: house
+
+// INÍCIO FUNÇÃO: star (a personagem Estrelinha, com carinha)
+function star(x,y,s,m='happy'){
+  const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?19:40;p.push((x+Math.cos(a)*r*s).toFixed(1)+','+(y+Math.sin(a)*r*s).toFixed(1))}
+  const ex=11*s,ey=y-2*s,k=`stroke="${INK}" stroke-width="${Math.max(2,2.6*s)}" fill="none" stroke-linecap="round"`;
+  let f=`<circle cx="${x}" cy="${y}" r="${75*s}" fill="url(#gG)"/><polygon points="${p.join(' ')}" fill="#FFD84D" ${O}/>`;
+  f+=m==='wink'?`<path d="M${x-ex-4*s},${ey} Q${x-ex},${ey-5*s} ${x-ex+4*s},${ey}" ${k}/>`:`<circle cx="${x-ex}" cy="${ey}" r="${3.8*s}" fill="${INK}"/>`;
+  f+=`<circle cx="${x+ex}" cy="${ey}" r="${3.8*s}" fill="${INK}"/>`;
+  f+=`<circle cx="${x-17*s}" cy="${y+7*s}" r="${4*s}" fill="#ff7f8f" opacity=".6"/><circle cx="${x+17*s}" cy="${y+7*s}" r="${4*s}" fill="#ff7f8f" opacity=".6"/>`;
+  if(m==='sad')f+=`<path d="M${x-7*s},${y+13*s} Q${x},${y+6*s} ${x+7*s},${y+13*s}" ${k}/><path d="M${x+ex+3*s},${ey+5*s} q${3*s},${6*s} 0,${9*s} q${-3*s},${-3*s} 0,${-9*s}Z" fill="#6ec3ff"/>`;
+  else if(m==='surpr')f+=`<circle cx="${x}" cy="${y+10*s}" r="${4*s}" fill="${INK}"/>`;
+  else f+=`<path d="M${x-8*s},${y+7*s} Q${x},${y+16*s} ${x+8*s},${y+7*s}" ${k}/>`;
+  return f;
+}
+// FIM FUNÇÃO: star
+
+// INÍCIO FUNÇÃO: owl (a coruja sábia)
+const owl=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-26,-30 L-20,-50 L-8,-34Z M26,-30 L20,-50 L8,-34Z" fill="#8a5a2b" ${O}/><ellipse rx="32" ry="40" fill="#8a5a2b" ${O}/><ellipse cy="12" rx="20" ry="24" fill="#e6c79c"/><circle cx="-13" cy="-12" r="13" fill="#fff" ${O}/><circle cx="13" cy="-12" r="13" fill="#fff" ${O}/><circle cx="-11" cy="-11" r="6" fill="${INK}"/><circle cx="11" cy="-11" r="6" fill="${INK}"/><path d="M-6,0 L6,0 L0,10Z" fill="#ffb703" ${O}/><path d="M-12,40 v6 M12,40 v6" ${O}/></g>`;
+// FIM FUNÇÃO: owl
+
+// INÍCIO FUNÇÃO: turtle (a tartaruga amiga)
+const turtle=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="-45" cy="8" rx="16" ry="9" fill="#8fd18a" ${O}/><ellipse cx="45" cy="8" rx="16" ry="9" fill="#8fd18a" ${O}/><circle cx="88" cy="-12" r="21" fill="#8fd18a" ${O}/><circle cx="94" cy="-17" r="3.5" fill="${INK}"/><path d="M88,-4 Q96,2 104,-6" stroke="${INK}" stroke-width="2.5" fill="none"/><path d="M-72,4 A72 54 0 0 1 72,4Z" fill="#3f9a5a" ${O}/><circle cx="-30" cy="-18" r="11" fill="#58b874"/><circle cx="0" cy="-30" r="12" fill="#58b874"/><circle cx="30" cy="-18" r="11" fill="#58b874"/></g>`;
+// FIM FUNÇÃO: turtle
+
+// INÍCIO FUNÇÃO: fly (vaga-lume)
+const fly=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff59d" opacity=".35"/><circle cx="${x}" cy="${y}" r="4" fill="#ffeb3b"/>`;
+// FIM FUNÇÃO: fly
+
+// INÍCIO FUNÇÃO: headBack (cabelo que fica atrás da cabeça)
+function headBack(L=st){
+  const hc=CCAB[L.ccab];let s='';
+  if(L.cabelo==='longo')s=`<path d="M-47,-4 Q-58,72 -30,64 L30,64 Q58,72 47,-4 Q40,-50 0,-50 Q-40,-50 -47,-4Z" fill="${hc}" ${O}/>`;
+  if(L.cabelo==='crespo')s=`<circle cy="-12" r="62" fill="${hc}" ${O}/>`;
+  if(L.cabelo==='coque')s=`<circle cy="-52" r="20" fill="${hc}" ${O}/>`;
+  if(L.cabelo==='chanel')s=`<path d="M-48,-6 Q-54,38 -40,42 L40,42 Q54,38 48,-6 Q40,-50 0,-50 Q-40,-50 -48,-6Z" fill="${hc}" ${O}/>`;
+  if(L.cabelo==='trancas')for(const sx of[-1,1]){for(let k=0;k<5;k++)s+=`<ellipse cx="${sx*(46+k*1.5)}" cy="${8+k*14}" rx="9" ry="8" fill="${hc}" ${O}/>`;s+=`<circle cx="${sx*53}" cy="78" r="5" fill="#E63946" ${O}/>`}
+  if(L.cabelo==='rabo')s=`<ellipse cx="56" cy="10" rx="16" ry="24" fill="${hc}" ${O}/><circle cx="44" cy="-2" r="6" fill="#E63946" ${O}/>`;
+  if(L.cabelo==='cacheado')for(let a=160;a<=380;a+=20){const r=a*Math.PI/180;s+=`<circle cx="${(48*Math.cos(r)).toFixed(1)}" cy="${(48*Math.sin(r)).toFixed(1)}" r="16" fill="${hc}" ${O}/>`}
+  return s;
+}
+// FIM FUNÇÃO: headBack
+
+// INÍCIO FUNÇÃO: headFront (rosto, franja e óculos)
+function headFront(o={},L=st){
+  const sk=PELE[L.pele],hc=CCAB[L.ccab],ey=OLHOS[L.olhos];
+  const k=`stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"`;
+  const rw=L.corpo==='cheinho'?46:42;
+  let s=`<circle cx="${-rw+1}" cy="2" r="8" fill="${sk}" ${O}/><circle cx="${rw-1}" cy="2" r="8" fill="${sk}" ${O}/><ellipse rx="${rw}" ry="42" fill="${sk}" ${O}/>`;
+  if(+L.aparelho)s+=`<path d="M-46,-8 q-9,8 -2,20" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-46,-8 q-9,8 -2,20" stroke="#2b6cff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M46,-8 q9,8 2,20" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M46,-8 q9,8 2,20" stroke="#2b6cff" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  if(L.cabelo==='pelado'){} // totalmente careca: sem nenhum cabelo
+  else if(L.cabelo==='careca')s+=`<path d="M-43,10 Q-50,-12 -36,-24 Q-36,-6 -28,8Z" fill="${hc}" ${O}/><path d="M43,10 Q50,-12 36,-24 Q36,-6 28,8Z" fill="${hc}" ${O}/>`;
+  else if(L.cabelo==='raspado')s+=`<path d="M-42,-4 Q-44,-46 0,-46 Q44,-46 42,-4 Q32,-32 0,-34 Q-32,-32 -42,-4Z" fill="${hc}" opacity=".85" ${O}/>`;
+  else if(L.cabelo==='chanel')s+=`<path d="M-46,6 Q-50,-54 0,-54 Q50,-54 46,6 Q44,-12 38,-16 L-38,-16 Q-44,-12 -46,6Z" fill="${hc}" ${O}/>`;
+  else s+=`<path d="M-44,2 Q-50,-54 0,-53 Q50,-54 44,2 Q40,-24 14,-28 Q-14,-36 -44,2Z" fill="${hc}" ${O}/>`;
+  if(L.cabelo==='cacheado')for(let a=205;a<=335;a+=26){const r=a*Math.PI/180;s+=`<circle cx="${(42*Math.cos(r)).toFixed(1)}" cy="${(42*Math.sin(r)).toFixed(1)}" r="12" fill="${hc}" ${O}/>`}
+  if(o.sleep)s+=`<path d="M-22,3 Q-15,9 -8,3" ${k}/><path d="M8,3 Q15,9 22,3" ${k}/>`;
+  else for(const x of[-15,15])s+=`<ellipse cx="${x}" cy="2" rx="8" ry="9" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="${x}" cy="3" r="5.5" fill="${ey}"/><circle cx="${x}" cy="3" r="2.6" fill="${INK}"/><circle cx="${x+2}" cy="1" r="1.6" fill="#fff"/>`;
+  if(o.hat)s+=`<path d="M-24,-34 L6,-100 L26,-30Z" fill="#ffb703" ${O}/><path d="M-14,-56 L18,-50 M-5,-77 L14,-73" stroke="#E63946" stroke-width="5"/><circle cx="6" cy="-102" r="8" fill="#E63946" ${O}/>`;
+  s+=o.worry?`<path d="M-23,-11 L-9,-17" ${k}/><path d="M23,-11 L9,-17" ${k}/>`:`<path d="M-22,-13 Q-15,-18 -8,-13" ${k}/><path d="M8,-13 Q15,-18 22,-13" ${k}/>`;
+  s+=`<path d="M-3,11 Q0,13 3,11" ${k}/><circle cx="-25" cy="15" r="6" fill="#ff7f8f" opacity=".45"/><circle cx="25" cy="15" r="6" fill="#ff7f8f" opacity=".45"/>`;
+  if(o.sleep)s+=`<path d="M-6,22 Q0,25 6,22" ${k}/>`;
+  else if(o.worry||o.surpr)s+=`<ellipse cy="22" rx="5" ry="4.5" fill="#8b2b2b" stroke="${INK}" stroke-width="2.5"/>`;
+  else s+=`<path d="M-12,16 Q0,31 12,16Z" fill="#8b2b2b" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(+L.bigode&&!o.beard)s+=`<path d="M-20,15 Q-10,6 0,12 Q10,6 20,15 Q12,22 0,16 Q-12,22 -20,15Z" fill="${L.cabelo==='careca'?CCAB[5]:hc}" ${O}/>`;
+  if(o.quepe)s+=`<path d="M-40,-30 Q-40,-66 0,-66 Q40,-66 40,-30Z" fill="#1d3fb0" ${O}/><path d="M-44,-30 Q0,-20 48,-30 L48,-24 Q0,-14 -44,-24Z" fill="${INK}"/><circle cy="-46" r="7" fill="#ffd84d" ${O}/>`;
+  if(o.formatura)s+=`<rect x="-28" y="-50" width="56" height="18" fill="${INK}"/><path d="M-56,-52 L0,-72 L56,-52 L0,-34Z" fill="${INK}"/><path d="M44,-52 V-26" stroke="#ffd84d" stroke-width="3"/><circle cx="44" cy="-24" r="4" fill="#ffd84d"/>`;
+  if(o.fones)s+=`<path d="M-44,-6 Q-46,-62 0,-62 Q46,-62 44,-6" stroke="${INK}" stroke-width="10" fill="none"/><path d="M-44,-6 Q-46,-62 0,-62 Q46,-62 44,-6" stroke="#2a9d8f" stroke-width="6" fill="none"/><rect x="-56" y="-16" width="18" height="30" rx="8" fill="#2a9d8f" ${O}/><rect x="38" y="-16" width="18" height="30" rx="8" fill="#2a9d8f" ${O}/>`;
+  if(o.cmask)s+=`<path d="M-34,-8 Q-30,-14 0,-8 Q30,-14 34,-8 Q34,12 18,12 Q6,12 0,4 Q-6,12 -18,12 Q-34,12 -34,-8Z" fill="#9b5de5" ${O}/><circle cx="-15" cy="2" r="6" fill="#fff"/><circle cx="15" cy="2" r="6" fill="#fff"/><circle cx="-15" cy="3" r="3" fill="${INK}"/><circle cx="15" cy="3" r="3" fill="${INK}"/><circle cx="0" cy="-8" r="4" fill="#ffd84d" ${O}/><path d="M30,-12 Q44,-40 36,-56 M34,-10 Q54,-30 56,-46" stroke="#ff70a6" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  if(o.palha)s+=`<circle cx="-24" cy="16" r="2" fill="#7a4a22"/><circle cx="-18" cy="20" r="2" fill="#7a4a22"/><circle cx="-28" cy="21" r="2" fill="#7a4a22"/><circle cx="24" cy="16" r="2" fill="#7a4a22"/><circle cx="18" cy="20" r="2" fill="#7a4a22"/><circle cx="28" cy="21" r="2" fill="#7a4a22"/><ellipse cx="0" cy="-32" rx="64" ry="12" fill="#f6d68b" ${O}/><path d="M-34,-34 Q-32,-72 0,-72 Q32,-72 34,-34Z" fill="#f6d68b" ${O}/><path d="M-34,-40 H34" stroke="#E63946" stroke-width="6"/><path d="M-50,-30 l8,4 M-20,-26 l6,4 M20,-26 l6,4 M48,-30 l-8,4" stroke="#c9a14a" stroke-width="2"/>`;
+  if(o.detetive)s+=`<path d="M-46,-28 Q-40,-70 0,-70 Q40,-70 46,-28Z" fill="#a8703c" ${O}/><path d="M-30,-62 L-26,-30 M0,-70 V-30 M30,-62 L26,-30 M-44,-44 H44" stroke="#7a4a22" stroke-width="3"/><ellipse cx="0" cy="-28" rx="56" ry="10" fill="#8a5a2b" ${O}/><circle cy="-72" r="6" fill="#7a4a22" ${O}/>`;
+  if(o.sacicap)s+=`<path d="M-46,-14 Q-40,-60 10,-70 Q40,-96 70,-96 Q48,-80 46,-50 Q46,-30 44,-14Z" fill="#E63946" ${O}/>`;
+  if(o.bunny)s+=`<path d="M-30,-40 Q0,-56 30,-40" stroke="#ff70a6" stroke-width="7" fill="none"/><ellipse cx="-18" cy="-70" rx="10" ry="28" fill="#fff" ${O}/><ellipse cx="18" cy="-70" rx="10" ry="28" fill="#fff" ${O}/><ellipse cx="-18" cy="-68" rx="4" ry="18" fill="#ffb3c7"/><ellipse cx="18" cy="-68" rx="4" ry="18" fill="#ffb3c7"/>`;
+  if(o.crown)s+=`<path d="M-30,-36 L-32,-72 L-16,-56 L0,-80 L16,-56 L32,-72 L30,-36Z" fill="#ffc531" ${O}/><circle cx="0" cy="-48" r="5" fill="#E63946" ${O}/>`;
+  if(o.beard)s+=`<path d="M-40,8 Q-46,60 0,66 Q46,60 40,8 Q22,26 0,24 Q-22,26 -40,8Z" fill="#fff" ${O}/><path d="M-18,16 Q-8,8 0,15 Q8,8 18,16 Q8,23 0,18 Q-8,23 -18,16Z" fill="#fff" ${O}/>`;
+  if(o.santa)s+=`<path d="M-44,-26 Q-38,-74 8,-72 Q44,-66 58,-34" fill="#E63946" ${O}/><path d="M8,-72 Q58,-84 66,-44" stroke="${INK}" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M8,-72 Q58,-84 66,-44" stroke="#E63946" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M-44,-26 Q-38,-74 8,-72 Q44,-66 58,-34Z" fill="#E63946"/><rect x="-50" y="-38" width="110" height="18" rx="9" fill="#fff" ${O}/><circle cx="66" cy="-40" r="10" fill="#fff" ${O}/>`;
+  if(o.mask)s+=`<path d="M-30,0 L-44,-4 M30,0 L44,-4" stroke="#2b6cff" stroke-width="6"/><rect x="-31" y="-12" width="62" height="28" rx="13" fill="#bfe9ff" fill-opacity=".55" ${O}/><path d="M0,-12 V16" stroke="${INK}" stroke-width="2.5"/>`;
+  else if(+L.oculos&&!o.sleep)s+=`<circle cx="-15" cy="2" r="13" ${k}/><circle cx="15" cy="2" r="13" ${k}/><path d="M-2,1 L2,1 M-28,0 L-40,-3 M28,0 L40,-3" ${k}/>`;
+  return s;
+}
+// FIM FUNÇÃO: headFront
+
+// INÍCIO FUNÇÃO: kid (desenha a criança, um familiar ou um amigo, de corpo inteiro; aceita cadeira de rodas e uma perna só)
+function kid(x,y,s,o={},K=st){
+  const sk=PELE[K.pele],sh=K.shirt||CROUPA[K.croupa],RP=K.roupa||'camiseta',dress=RP==='vestido',saia=RP==='saia',skirtLike=dress||saia,longP=RP==='macacao'?sh:PANTS[RP],shC=RP==='uniforme'?'#ffffff':sh,sht=K.shorts||longP||'#2c3e7a',armC=RP==='moletom'?sh:sk;
+  const dy=bodyDY(K);
+  const L=o.up?[-62,-205]:[-38,-54],R=o.up?[62,-205]:[38,-54];
+  const arm=(sx,[ex,ey])=>`<path d="M${sx},-102 L${ex},${ey}" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M${sx},-102 L${ex},${ey}" stroke="${armC}" stroke-width="9" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="7.5" fill="${sk}" ${O}/>`;
+  const slv=(sx,[ex,ey])=>{const mx=sx+(ex-sx)*.28,my=-102+(ey+102)*.28;return `<path d="M${sx},-104 L${mx},${my}" stroke="${INK}" stroke-width="21" stroke-linecap="round"/><path d="M${sx},-104 L${mx},${my}" stroke="${sh}" stroke-width="15" stroke-linecap="round"/>`};
+  const ly=(skirtLike?-40:-48)-dy;
+  const lc=o.pants||longP||(dy>20&&!skirtLike?'#2c3e7a':sk);
+  const shoe=K.barefoot?sk:(dy?'#3a3a4a':'#E63946');
+  let b='';
+  if(+K.cadeira){
+    // cadeira de rodas: roda grande atrás, assento, pernas dobradas para a frente
+    const sy=-50-dy;
+    b+=`<path d="M-30,${sy} L-38,${sy-62}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-30,${sy} L-38,${sy-62}" stroke="#5c6b7a" stroke-width="5" stroke-linecap="round"/>`;
+    b+=`<circle cx="-10" cy="-38" r="36" fill="none" stroke="${INK}" stroke-width="9"/><circle cx="-10" cy="-38" r="36" fill="none" stroke="#5c6b7a" stroke-width="5"/><circle cx="-10" cy="-38" r="27" fill="none" stroke="#9aa6b2" stroke-width="3"/><path d="M-10,-65 V-11 M-37,-38 H17" stroke="#9aa6b2" stroke-width="2"/><circle cx="-10" cy="-38" r="5" fill="#5c6b7a" ${O}/>`;
+    b+=`<rect x="-30" y="${sy}" width="58" height="10" rx="4" fill="#5c6b7a" ${O}/><circle cx="36" cy="-8" r="8" fill="#5c6b7a" ${O}/><path d="M28,${sy+10} L36,-16" stroke="#5c6b7a" stroke-width="5"/>`;
+    b+=`<rect x="-14" y="${sy-12}" width="44" height="14" rx="6" fill="${skirtLike?sh:sht}" ${O}/><rect x="20" y="${sy-8}" width="12" height="${-sy-6}" fill="${lc}" ${O}/><ellipse cx="32" cy="-4" rx="12" ry="6" fill="${shoe}" ${O}/><path d="M18,-2 H48" stroke="#5c6b7a" stroke-width="5" stroke-linecap="round"/>`;
+  } else if(K.umaPerna){
+    b+=`<rect x="-6" y="${ly}" width="12" height="${-ly-2}" fill="${lc}" ${O}/><ellipse cx="0" cy="-3" rx="12" ry="6" fill="${shoe}" ${O}/>`;
+  } else {
+    b+=`<rect x="-17" y="${ly}" width="11" height="${-ly-2}" fill="${lc}" ${O}/><rect x="6" y="${ly}" width="11" height="${-ly-2}" fill="${lc}" ${O}/>`;
+    const fo=K.pesTras?-8:0;
+    b+=`<ellipse cx="${-13+fo}" cy="-3" rx="11" ry="6" fill="${shoe}" ${O}/><ellipse cx="${13+fo}" cy="-3" rx="11" ry="6" fill="${shoe}" ${O}/>`;
+  }
+  const hs=headF(K).toFixed(3);
+  const wx=K.corpo==='cheinho'?1.3:K.corpo==='magro'?.85:1;
+  let u='';
+  if(o.cape)u+=`<path d="M-26,-114 L26,-114 L62,-8 Q0,6 -62,-8Z" fill="${o.cape}" ${O}/>`;
+  if(o.bag)u+=`<rect x="-36" y="-110" width="72" height="66" rx="14" fill="#2b6cff" ${O}/>`;
+  u+=arm(-22,L)+arm(22,R);
+  if(dress)u+=`<path d="M-22,-114 Q0,-120 22,-114 L38,-34 Q0,-28 -38,-34Z" fill="${sh}" ${O}/>`;
+  else if(saia)u+=`<path d="M-26,-60 L26,-60 L40,-28 Q0,-22 -40,-28Z" fill="${sh}" ${O}/><rect x="-26" y="-116" width="52" height="62" rx="14" fill="#fff" ${O}/><path d="M-10,-116 L0,-104 L10,-116" fill="none" stroke="${sh}" stroke-width="4"/>`;
+  else{
+    u+=`<rect x="-25" y="-54" width="50" height="24" rx="6" fill="${sht}" ${O}/>`+(RP==='regata'?`<rect x="-22" y="-116" width="44" height="72" rx="12" fill="${sh}" ${O}/><path d="M-10,-116 Q0,-104 10,-116" stroke="${INK}" stroke-width="2" fill="none"/>`:`<rect x="-26" y="-116" width="52" height="72" rx="14" fill="${shC}" ${O}/>`);
+    if(RP==='social')u+=`<path d="M-12,-116 L0,-104 L12,-116 L8,-106 L0,-98 L-8,-106Z" fill="#fff" ${O}/><path d="M0,-98 V-58" stroke="${INK}" stroke-width="1.5"/><circle cy="-88" r="1.8" fill="${INK}"/><circle cy="-76" r="1.8" fill="${INK}"/><circle cy="-64" r="1.8" fill="${INK}"/><rect x="-25" y="-58" width="50" height="6" fill="${INK}"/>`;
+    if(RP==='uniforme')u+=`<path d="M-14,-116 L0,-102 L14,-116" stroke="${sh}" stroke-width="5" fill="none"/><circle cx="12" cy="-94" r="6" fill="${sh}" ${O}/><path d="M-26,-50 H26" stroke="${sh}" stroke-width="4"/>`;
+    if(RP==='macacao')u+=`<path d="M-25,-56 H25" stroke="${INK}" stroke-width="2.5"/><rect x="-10" y="-92" width="20" height="14" rx="3" fill="none" stroke="${INK}" stroke-width="2"/><path d="M0,-116 V-58" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    if(RP==='jardineira')u+=`<rect x="-20" y="-98" width="40" height="50" rx="6" fill="${longP}" ${O}/><path d="M-18,-96 L-22,-116 M18,-96 L22,-116" stroke="${longP}" stroke-width="7"/><path d="M-18,-96 L-22,-116 M18,-96 L22,-116" stroke="${INK}" stroke-width="1.5"/><circle cx="-12" cy="-92" r="3" fill="#ffd84d" ${O}/><circle cx="12" cy="-92" r="3" fill="#ffd84d" ${O}/><rect x="-10" y="-80" width="20" height="14" rx="3" fill="none" stroke="${INK}" stroke-width="2"/>`;
+    if(RP==='moletom')u+=`<path d="M-20,-116 Q0,-104 20,-116" stroke="${INK}" stroke-width="2" fill="none"/><rect x="-18" y="-72" width="36" height="20" rx="6" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M-6,-112 v14 M6,-112 v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  if(K.folhas)u+=`<path d="M-26,-48 l8,14 l8,-14 l8,14 l8,-14 l8,14 l8,-14" stroke="#2e7d4f" stroke-width="6" fill="none"/>`;
+  if(RP!=='moletom'&&RP!=='regata')u+=slv(-22,L)+slv(22,R);
+  if(o.bag)u+=`<path d="M-15,-114 V-66 M15,-114 V-66" stroke="#1d3fb0" stroke-width="6" stroke-linecap="round"/>`;
+  u+=`<rect x="-7" y="-120" width="14" height="10" fill="${sk}"/>`;
+  if(K.corpo==='cheinho'&&!skirtLike)u+=`<path d="M-20,-62 Q0,-50 20,-62" stroke="${INK}" stroke-width="2" fill="none" opacity=".35"/>`;
+  u=`<g transform="translate(0,-150) scale(${hs})">${headBack(K)}</g><g transform="scale(${wx},1)">${u}</g><g transform="translate(0,-150) scale(${hs})">${headFront(o,K)}</g>`;
+  return `<g transform="translate(${x},${y}) scale(${(s*ageF(K)).toFixed(3)})"><g transform="scale(${wx},1)">${b}</g><g transform="translate(0,${-dy})">${u}</g></g>`;
+}
+// FIM FUNÇÃO: kid
+
+// INÍCIO FUNÇÃO: kidHead (só a cabeça, para a cena da cama)
+const kidHead=(x,y,s,o,L=st)=>`<g transform="translate(${x},${y}) scale(${s})">${headBack(L)}${headFront(o,L)}</g>`;
+// FIM FUNÇÃO: kidHead
+
+// ===== CAIXA DE PEÇAS: cenários e personagens reaproveitáveis =====
+
+// INÍCIO FUNÇÃO: daySky (céu de dia com sol e nuvens)
+const daySky=(w,h)=>`<rect width="${w}" height="${h}" fill="url(#gD)"/>`;
+const sun=(x,y,r)=>{let s='';for(let i=0;i<12;i++){const a=i*Math.PI/6;s+=`<path d="M${x+Math.cos(a)*(r+8)},${y+Math.sin(a)*(r+8)} L${x+Math.cos(a)*(r+22)},${y+Math.sin(a)*(r+22)}" stroke="#ffb703" stroke-width="6" stroke-linecap="round"/>`}return s+`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd84d" ${O}/>`};
+const cloud=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><circle cx="-26" r="20" fill="#fff" ${O}/><circle cx="26" r="20" fill="#fff" ${O}/><circle cy="-14" r="28" fill="#fff" ${O}/><rect x="-30" y="-6" width="60" height="25" fill="#fff"/></g>`;
+// FIM FUNÇÃO: daySky
+
+// INÍCIO FUNÇÃO: room (parede e chão de um cômodo)
+const room=(w,h,wall,fy)=>`<rect width="${w}" height="${h}" fill="${wall}"/><rect x="-5" y="${fy}" width="${w+10}" height="${h-fy+5}" fill="#c98b4f" ${O}/>`;
+// FIM FUNÇÃO: room
+
+// INÍCIO FUNÇÃO: winDay (janela com céu de dia)
+const winDay=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gD)"/>${sun(x+w*.68,y+h*.36,Math.min(w,h)*.16)}<path d="M${x+w/2},${y} V${y+h} M${x},${y+h/2} H${x+w}" stroke="#fff" stroke-width="6"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${INK}" stroke-width="6"/>`;
+// FIM FUNÇÃO: winDay
+
+// INÍCIO FUNÇÃO: bunting (varal de bandeirinhas)
+function bunting(w,y){let s=`<path d="M-5,${y} Q${w/2},${y+44} ${w+5},${y}" stroke="${INK}" stroke-width="3" fill="none"/>`;const C=['#E63946','#ffb703','#2b6cff','#2a9d8f','#9b5de5'];for(let i=0,x=24;x<w;i++,x+=48){const t=x/w,yy=y+2*t*(1-t)*44;s+=`<path d="M${x-17},${yy} L${x+17},${yy} L${x},${yy+32}Z" fill="${C[i%5]}" ${O}/>`}return s}
+// FIM FUNÇÃO: bunting
+
+// INÍCIO FUNÇÃO: pBalloon (balão de festa com cordinha)
+const pBalloon=(x,y,c,len=90)=>`<path d="M${x},${y+30} q-10,${len/3} 0,${len*2/3} t0,${len/3}" stroke="${INK}" stroke-width="2" fill="none"/><path d="M${x-5},${y+34} L${x+5},${y+34} L${x},${y+27}Z" fill="${c}" ${O}/><ellipse cx="${x}" cy="${y}" rx="23" ry="29" fill="${c}" ${O}/><ellipse cx="${x-8}" cy="${y-10}" rx="5" ry="8" fill="#fff" opacity=".55"/>`;
+// FIM FUNÇÃO: pBalloon
+
+// INÍCIO FUNÇÃO: confetti (confetes coloridos)
+function confetti(w,h,seed,n=40){let r=seed*331+7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;const C=['#E63946','#ffb703','#2b6cff','#2a9d8f','#9b5de5','#ff70a6'];let s='';for(let i=0;i<n;i++){const x=rnd()*w,y=rnd()*h,a=rnd()*180;s+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="7" height="12" fill="${C[i%6]}" transform="rotate(${a.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`}return s}
+// FIM FUNÇÃO: confetti
+
+// INÍCIO FUNÇÃO: cake (bolo com a vela do número da idade)
+const cake=(x,y,s,age)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cy="2" rx="88" ry="12" fill="#fff" ${O}/><rect x="-70" y="-62" width="140" height="62" rx="8" fill="#ff9fc0" ${O}/><rect x="-46" y="-104" width="92" height="44" rx="8" fill="#fff3e0" ${O}/><path d="M-70,-48 q12,14 23,0 t23,0 t24,0 t23,0 t23,0 t24,0" stroke="#fff" stroke-width="6" fill="none"/><circle cx="-30" cy="-84" r="5" fill="#E63946"/><circle cx="0" cy="-80" r="5" fill="#2b6cff"/><circle cx="30" cy="-84" r="5" fill="#2a9d8f"/><text y="-108" text-anchor="middle" class="ttl" font-size="50" style="fill:#2b6cff;stroke:${INK};stroke-width:3;paint-order:stroke">${age}</text><path d="M0,-150 V-160" stroke="${INK}" stroke-width="3"/><path d="M0,-186 q-11,14 0,22 q11,-8 0,-22Z" fill="#ffb703" ${O}/></g>`;
+// FIM FUNÇÃO: cake
+
+// INÍCIO FUNÇÃO: gift (caixa de presente)
+const gift=(x,y,s,c,open=false)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-30" y="-50" width="60" height="50" fill="${c}" ${O}/><rect x="-6" y="-50" width="12" height="50" fill="#ffd84d" ${O}/>${open?`<g transform="rotate(-25 -34 -58)"><rect x="-34" y="-62" width="68" height="14" fill="${c}" ${O}/></g>`:`<rect x="-34" y="-62" width="68" height="14" fill="${c}" ${O}/><rect x="-6" y="-62" width="12" height="14" fill="#ffd84d" ${O}/><ellipse cx="-12" cy="-70" rx="12" ry="7" fill="#ffd84d" ${O}/><ellipse cx="12" cy="-70" rx="12" ry="7" fill="#ffd84d" ${O}/>`}</g>`;
+// FIM FUNÇÃO: gift
+
+// INÍCIO FUNÇÃO: dog (o cachorrinho Pipoca)
+function dog(x,y,s,o={}){
+  const k=`stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"`;
+  let d=`<path d="M-38,-42 q-24,-18 -14,-42" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-38,-42 q-24,-18 -14,-42" stroke="#d9a066" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  d+=`<rect x="-30" y="-26" width="12" height="26" rx="5" fill="#d9a066" ${O}/><rect x="16" y="-26" width="12" height="26" rx="5" fill="#d9a066" ${O}/>`;
+  d+=`<ellipse cy="-38" rx="42" ry="24" fill="#d9a066" ${O}/><ellipse cx="-12" cy="-44" rx="13" ry="8" fill="#a8703c"/>`;
+  d+=`<circle cx="40" cy="-70" r="25" fill="#d9a066" ${O}/><ellipse cx="20" cy="-70" rx="8" ry="17" fill="#8a5a2b" ${O}/><ellipse cx="60" cy="-70" rx="8" ry="17" fill="#8a5a2b" ${O}/>`;
+  d+=o.sleep?`<path d="M30,-74 q4,4 8,0 M44,-74 q4,4 8,0" ${k}/>`:`<circle cx="34" cy="-75" r="3.6" fill="${INK}"/><circle cx="48" cy="-75" r="3.6" fill="${INK}"/>`;
+  d+=`<ellipse cx="41" cy="-60" rx="12" ry="8" fill="#f3d3a8" ${O}/><circle cx="41" cy="-64" r="4" fill="${INK}"/>`;
+  if(o.note)d+=`<g transform="rotate(-8 60 -52)"><rect x="44" y="-62" width="40" height="28" fill="#fffdf0" ${O}/><path d="M50,-54 h28 M50,-46 h22" stroke="#9ab" stroke-width="2"/></g>`;
+  else if(!o.sleep)d+=`<ellipse cx="45" cy="-50" rx="4" ry="6" fill="#ff7f8f" stroke="${INK}" stroke-width="2"/>`;
+  return `<g transform="translate(${x},${y}) scale(${s})">${d}</g>`;
+}
+// FIM FUNÇÃO: dog
+
+// INÍCIO FUNÇÃO: calendar (calendário com a idade)
+const calendar=(x,y,age)=>`<rect x="${x}" y="${y}" width="150" height="165" rx="8" fill="#fff" ${O}/><rect x="${x}" y="${y}" width="150" height="42" rx="8" fill="#E63946" ${O}/><text x="${x+75}" y="${y+33}" text-anchor="middle" class="ttl" font-size="30" style="fill:#fff">HOJE</text><text x="${x+75}" y="${y+120}" text-anchor="middle" class="ttl" font-size="74">${age}</text><text x="${x+75}" y="${y+152}" text-anchor="middle" class="bt" font-size="20">${age==1?'ano':'anos'}</text><circle cx="${x+40}" cy="${y}" r="6" fill="${INK}"/><circle cx="${x+110}" cy="${y}" r="6" fill="${INK}"/>`;
+// FIM FUNÇÃO: calendar
+
+// INÍCIO FUNÇÃO: note (bilhete de papel)
+function note(x,y,w,t,fs=28){const L=wrap(t,Math.floor((w-40)/(fs*.52))),h=L.length*fs*1.3+50;let s=`<g transform="rotate(-3 ${x+w/2} ${y+h/2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fffdf0" ${O}/>`;L.forEach((l,i)=>{const yy=y+30+fs*.9+i*fs*1.3;s+=`<path d="M${x+16},${yy+8} H${x+w-16}" stroke="#bcd" stroke-width="2"/><text x="${x+w/2}" y="${yy}" text-anchor="middle" class="bt" font-size="${fs}">${esc(l)}</text>`});return s+`</g>`}
+// FIM FUNÇÃO: note
+
+// INÍCIO FUNÇÃO: fence (cerquinha do quintal)
+function fence(w,y){let s=`<rect x="-5" y="${y-46}" width="${w+10}" height="10" fill="#fff" ${O}/><rect x="-5" y="${y-22}" width="${w+10}" height="10" fill="#fff" ${O}/>`;for(let x=10;x<w;x+=46)s+=`<path d="M${x},${y} V${y-60} L${x+10},${y-72} L${x+20},${y-60} V${y}Z" fill="#fff" ${O}/>`;return s}
+// FIM FUNÇÃO: fence
+
+// INÍCIO FUNÇÃO: table (mesa de festa com toalha)
+const table=(x,y,w)=>`<rect x="${x+14}" y="${y}" width="10" height="90" fill="#8a5a2b" ${O}/><rect x="${x+w-24}" y="${y}" width="10" height="90" fill="#8a5a2b" ${O}/><rect x="${x}" y="${y-4}" width="${w}" height="16" fill="#fff" ${O}/><path d="M${x+4},${y+12} H${x+w-4} V${y+46} Q${x+w*.75},${y+34} ${x+w/2},${y+46} Q${x+w*.25},${y+34} ${x+4},${y+46}Z" fill="#ff9fc0" ${O}/>`;
+// FIM FUNÇÃO: table
+
+// INÍCIO FUNÇÃO: notes (notinhas musicais)
+const notes=(x,y)=>`<g transform="translate(${x},${y})"><path d="M0,0 V-36 L22,-42 V-6" stroke="${INK}" stroke-width="4" fill="none"/><ellipse cx="-5" cy="2" rx="8" ry="6" fill="${INK}"/><ellipse cx="17" cy="-4" rx="8" ry="6" fill="${INK}"/></g>`;
+// FIM FUNÇÃO: notes
+
+// ===== FAMÍLIA, AMIGOS E BICHINHO =====
+
+// INÍCIO FUNÇÃO: isAdult (é adulto ou idoso?)
+const isAdult=K=>K.tipo==='adulto'||K.tipo==='idoso';
+// FIM FUNÇÃO: isAdult
+
+// INÍCIO FUNÇÃO: ageOf (idade da criança, sempre entre 2 e 10)
+const ageOf=K=>Math.min(10,Math.max(2,parseInt(K.idade,10)||6));
+// FIM FUNÇÃO: ageOf
+
+// INÍCIO FUNÇÃO: ageF (tamanho pela idade: 3 anos = 85%, 6 anos = 100%, 10 anos = 115%)
+function ageF(K){if(isAdult(K))return 1;const a=ageOf(K);return a<=6?.85+(a-3)*.05:1+(a-6)*.0375}
+// FIM FUNÇÃO: ageF
+
+// INÍCIO FUNÇÃO: headF (criança pequena tem a cabeça um pouco maior em relação ao corpo)
+const headF=K=>isAdult(K)?1:1+(6-ageOf(K))*.03;
+// FIM FUNÇÃO: headF
+
+// INÍCIO FUNÇÃO: bodyDY (quanto as pernas e o tronco crescem: adulto bem mais; criança conforme a idade)
+function bodyDY(K){const ad=isAdult(K),h=K.altura==='alto'?(ad?26:10):K.altura==='baixo'?-(ad?26:10):0;return (ad?62:Math.round((ageOf(K)-6)*4))+h}
+// FIM FUNÇÃO: bodyDY
+
+// INÍCIO FUNÇÃO: headY (altura do centro da cabeça de alguém desenhado em x,y,s)
+const headY=(y,s,K)=>y-(150+bodyDY(K))*s*ageF(K);
+// FIM FUNÇÃO: headY
+
+// INÍCIO FUNÇÃO: HT (altura do topo da cabeça do herói, para apontar o balão de fala)
+const HT=(y,s,hat=false)=>Math.round(headY(y,s,st)-(hat?112:50)*s*ageF(st)*headF(st));
+// FIM FUNÇÃO: HT
+
+// INÍCIO FUNÇÃO: look (junta as escolhas de um familiar com o tipo de corpo)
+const look=M=>({olhos:0,idade:6,...M,tipo:REL[M.rel].tipo});
+// FIM FUNÇÃO: look
+
+
+// ===== PEDIDO: dados e tela =====
+const HIST=[['Bebês',[['bebe','Enquanto Dorme (bebê)'],['heroi','O Pequeno Herói (bebê)'],['futebolbb','O Primeiro Jogo (bebê)'],['centralbb','Um Dia na Central (bebê)']]],['Presentes',[['aniver','O Aniversário']]],
+ ['Datas Especiais',[['natal','O Natal'],['pascoa','A Páscoa'],['maes','Dia das Mães'],['pais','Dia dos Pais'],['criancas','Dia das Crianças'],['carnaval','O Carnaval'],['junina','Festa Junina']]],
+ ['Aventuras',[['estrela','A Estrela Perdida'],['shopping','Aventura no Shopping'],['futebol','O Primeiro Jogo'],['central','Um Dia na Central'],['super','Super-Herói ao Resgate'],['dino','Os Dinossauros'],['mar','O Fundo do Mar']]],
+ ['Folclore',[['saci','O Saci-Pererê']]],['Inclusão',[['inclusao','Bola na Cesta'],['figuras','O Amigo das Figuras']]],
+ ['Hábitos e Emoções',[['escola','Primeiro Dia de Escola'],['dentes','O Mistério dos Dentes'],['comida','Detetive dos Sabores'],['tarefas','Quadro de Estrelas'],['solidaria','A Caixa da Solidariedade']]]];
+const HNOME=Object.fromEntries(HIST.flatMap(([,l])=>l));
+const FMT=[['pdf','PDF colorido + PDF para colorir',5]];
+const FREL=Object.entries(REL).map(([k,r])=>[k,r.t]);
+
+st={nome:'',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,hist:'',idade:'',corpo:'medio',altura:'medio',cadeira:0,aparelho:0,
+  futBebe:0,timeNome:'',timeKit:'rubro',fam:[],pet:{tipo:'nenhum',nome:''},pet2:{tipo:'nenhum',nome:''},fmt:'pdf',resp:'',local:'',obs:''};
+let tried=false;
+
+// INÍCIO FUNÇÃO: nm (nome de uma opção a partir do valor)
+const nm=(list,v)=>(list.find(x=>String(x[0])===String(v))||['',''])[1];
+// FIM FUNÇÃO: nm
+
+// INÍCIO FUNÇÃO: chG (botões de texto agrupados)
+function chG(k,list,groups,cur){
+  const name=Object.fromEntries(list);
+  return groups.map(([lbl,vals])=>`<div class="grp">${lbl?`<span class="gl">${lbl}</span>`:''}<div class="row">${vals.map(v=>`<button type="button" class="chip" data-k="${k}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${name[v]}</button>`).join('')}</div></div>`).join('');
+}
+const chAll=(k,list,cur)=>chG(k,list,[['',list.map(x=>x[0])]],cur);
+// FIM FUNÇÃO: chG
+
+// INÍCIO FUNÇÃO: swG (bolinhas de cor agrupadas)
+function swG(k,cols,names,groups,cur){
+  return groups.map(([lbl,idx])=>`<div class="grp">${lbl?`<span class="gl">${lbl}</span>`:''}<div class="row">${idx.map(i=>`<button type="button" class="sw" style="background:${cols[i]}" data-k="${k}" data-v="${i}" aria-label="${names[i]}" title="${names[i]}" aria-pressed="${+cur===i}"></button>`).join('')}</div></div>`).join('');
+}
+// FIM FUNÇÃO: swG
+
+// INÍCIO FUNÇÃO: draw (redesenha as escolhas e a prévia)
+function draw(){
+  const $=id=>document.getElementById(id);
+  $('c-hist').innerHTML=HIST.map(([c,l])=>`<div class="grp"><span class="gl">${c}</span><div class="row">${l.map(([k,t])=>`<button type="button" class="chip" data-k="hist" data-v="${k}" aria-pressed="${st.hist===k}">${t}</button>`).join('')}</div></div>`).join('')+(tried&&!st.hist?'<p class="err">Escolha uma história.</p>':'');
+  $('f-idade').hidden=isBaby();
+  $('f-fut').hidden=!isFut();
+  $('f-sup').hidden=st.hist!=='super';if(!['vermelha','azul','verde','amarela'].includes(st.capa))st.capa='vermelha';
+  $('c-capa').innerHTML=chAll('capa',[['vermelha','Vermelha'],['azul','Azul'],['verde','Verde'],['amarela','Amarela']],st.capa);
+  $('f-cen').hidden=!isCen();if(!['pai','mae','tio'].includes(st.cTrab))st.cTrab='pai';
+  $('c-cenbebe').innerHTML=chAll('hist',[['central','Criança'],['centralbb','Bebê']],st.hist);
+  $('c-ctrab').innerHTML=chAll('cTrab',[['pai','Papai'],['mae','Mamãe'],['tio','Tio']],st.cTrab);
+  $('c-futbebe').innerHTML=chAll('hist',[['futebol','Criança'],['futebolbb','Bebê']],st.hist);
+  $('c-kit').innerHTML=chAll('timeKit',Object.entries(KITS).map(([k,v])=>[k,v.n]),st.timeKit);
+  $('c-gen').innerHTML=chAll('gen',[['m','Menino'],['f','Menina']],st.gen);
+  $('c-pele').innerHTML=swG('pele',PELE,PELE_N,G_PELE,st.pele);
+  $('c-cabelo').innerHTML=chG('cabelo',CAB,G_CAB,st.cabelo);
+  $('c-ccab').innerHTML=swG('ccab',CCAB,CCAB_N,G_CCAB,st.ccab);
+  $('c-olhos').innerHTML=swG('olhos',OLHOS,OLHOS_N,G_OLHOS,st.olhos);
+  $('c-oculos').innerHTML=chAll('oculos',[[0,'Sem óculos'],[1,'Com óculos']],st.oculos);
+  $('c-corpo').innerHTML=chAll('corpo',CORPO,st.corpo);
+  $('c-altura').innerHTML=chAll('altura',ALTURA,st.altura);
+  $('c-roupa').innerHTML=chG('roupa',ROUPA,G_ROUPA,st.roupa);
+  $('c-croupa').innerHTML=swG('croupa',CROUPA,CROUPA_N,G_CROUPA,st.croupa);
+  $('c-inc').innerHTML=`<div class="grp"><div class="row">${chAll('cadeira',[[0,'Sem cadeira'],[1,'Cadeira de rodas']],st.cadeira)}</div></div>`+chAll('aparelho',[[0,'Sem aparelho'],[1,'Aparelho auditivo']],st.aparelho);
+  $('c-pet').innerHTML=chAll('pettipo',[['cao','Cachorro'],['gato','Gato'],['nenhum','Nenhum']],st.pet.tipo);
+  $('petNome').hidden=st.pet.tipo==='nenhum';
+  $('f-pet2').hidden=st.pet.tipo==='nenhum';
+  $('c-pet2').innerHTML=chAll('pet2tipo',[['cao','Cachorro'],['gato','Gato'],['nenhum','Não']],st.pet2.tipo);
+  $('petNome2').hidden=st.pet2.tipo==='nenhum';
+  $('c-fmt').innerHTML=FMT.map(([k,t,p])=>`<button type="button" class="chip" data-k="fmt" data-v="${k}" aria-pressed="${st.fmt===k}"><span>${t}</span><span>R$ ${p},00</span></button>`).join('')+(tried&&!st.fmt?'<p class="err">Escolha o formato.</p>':'');
+  $('f-local').hidden=true;
+  famDraw();
+  // prévia
+  const n=nomeOk2();
+  $('pv').innerHTML=kid(0,0,1,{},{...st,idade:isBaby()?3:(st.idade||5)});
+  $('pvNome').textContent=n||'Seu herói';
+  $('pvInfo').textContent=st.hist?HNOME[st.hist]:'Escolha a história';
+  // resumos
+  $('sv1').textContent=st.hist?HNOME[st.hist]:'';
+  $('sv2').textContent=[n,isBaby()?'bebê':(st.idade?st.idade+' anos':''),st.gen==='f'?'menina':'menino'].filter(Boolean).join(' · ');
+  $('sv3').textContent=`${PELE_N[st.pele]} · ${nm(CAB,st.cabelo)} ${CCAB_N[st.ccab].toLowerCase()}${+st.oculos?' · óculos':''}`;
+  $('sv4').textContent=`${nm(CORPO,st.corpo)} · ${nm(ALTURA,st.altura)}`;
+  $('sv5').textContent=`${nm(ROUPA,st.roupa)} · ${CROUPA_N[st.croupa]}`;
+  $('sv6').textContent=[+st.cadeira?'cadeira de rodas':'',+st.aparelho?'aparelho auditivo':''].filter(Boolean).join(' · ')||'nenhuma';
+  $('sv7').textContent=st.fam.length?st.fam.map(famTxt).join(', '):'ninguém';
+  $('sv8').textContent=petsTxt();
+  const f=FMT.find(x=>x[0]===st.fmt);
+  $('sv9').textContent=f?`${f[1]} · R$ ${f[2]},00`:'';
+  $('goInfo').textContent=f?`Total: R$ ${f[2]},00 no Pix · 2 PDFs (colorido + para colorir)`:'Escolha a história';
+}
+// FIM FUNÇÃO: draw
+
+const KITS={faixa:{n:'Branco com faixa diagonal preta'},alvinegro:{n:'Listras pretas e brancas'},tricolor:{n:'Tricolor: grená, verde e branco'},rubro:{n:'Rubro-negro listrado'}};
+// INÍCIO FUNÇÃO: isBaby (a história é com bebê?)
+const isBaby=()=>['bebe','heroi','futebolbb','centralbb'].includes(st.hist);
+const isCen=()=>['central','centralbb'].includes(st.hist);
+const isFut=()=>['futebol','futebolbb'].includes(st.hist);
+// FIM FUNÇÃO: isBaby
+
+// INÍCIO FUNÇÃO: nomeOk2 (arruma o nome digitado)
+function nomeOk2(){const n=String(st.nome||'').replace(/\s+/g,' ').trim();return n?n.charAt(0).toUpperCase()+n.slice(1):''}
+// FIM FUNÇÃO: nomeOk2
+
+// INÍCIO FUNÇÃO: petsTxt (bichinhos em texto: "cachorro Bob e gato Mel")
+function petsTxt(){
+  const pd=P=>(P.tipo==='gato'?'gato':'cachorro')+(String(P.nome||'').trim()?' '+P.nome.trim():'');
+  if(st.pet.tipo==='nenhum')return 'nenhum';
+  return pd(st.pet)+(st.pet2.tipo!=='nenhum'?' e '+pd(st.pet2):'');
+}
+// FIM FUNÇÃO: petsTxt
+
+// INÍCIO FUNÇÃO: famTxt (familiar em texto: "Vovó Lúcia")
+const famTxt=M=>{const r=REL[M.rel],nn=String(M.nome||'').trim();return r.own?(nn?`${r.t} ${nn}`:r.t):(nn?`${r.t} ${nn}`:r.t)};
+// FIM FUNÇÃO: famTxt
+
+// INÍCIO FUNÇÃO: famDraw (cartões simples dos familiares)
+function famDraw(){
+  const box=document.getElementById('fam');
+  if(box.contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON')return; // não atrapalha quem está digitando
+  box.innerHTML=st.fam.map((M,i)=>`<div class="mem"><div class="row"><select data-mi="${i}" data-mf="rel" aria-label="Quem é">${FREL.map(([k,t])=>`<option value="${k}"${M.rel===k?' selected':''}>${t}</option>`).join('')}</select>
+    <input type="text" data-mi="${i}" data-mf="nome" maxlength="14" value="${esc(M.nome||'')}" placeholder="Nome (opcional)" aria-label="Nome">
+    <button type="button" class="chip" data-mdel="${i}">Remover</button></div>
+    <input type="text" data-mi="${i}" data-mf="desc" maxlength="80" value="${esc(M.desc||'')}" placeholder="Como é? Ex.: cabelo cacheado, usa óculos, bigode" aria-label="Como é essa pessoa"></div>`).join('');
+  document.getElementById('addFam').hidden=st.fam.length>=4;
+}
+// FIM FUNÇÃO: famDraw
+
+// INÍCIO FUNÇÃO: mensagem (monta o texto do pedido para o WhatsApp)
+function mensagem(){
+  const f=FMT.find(x=>x[0]===st.fmt),n=nomeOk2();
+  const L=['📚 *PEDIDO GIBI LEGAL*','',
+    `*História:* ${HNOME[st.hist]}`,
+    `*Nome da criança:* ${n}`,
+    isBaby()?'*Idade:* bebê':`*Idade:* ${st.idade} anos`,
+    `*É:* ${st.gen==='f'?'menina':'menino'}`,
+    `*Pele:* ${PELE_N[st.pele]}`,
+    `*Cabelo:* ${nm(CAB,st.cabelo)}, ${CCAB_N[st.ccab].toLowerCase()}`,
+    `*Olhos:* ${OLHOS_N[st.olhos].toLowerCase()}${+st.oculos?' · usa óculos':''}`,
+    `*Corpo:* ${nm(CORPO,st.corpo).toLowerCase()} · altura ${nm(ALTURA,st.altura).toLowerCase()}`,
+    `*Roupa:* ${nm(ROUPA,st.roupa)} ${CROUPA_N[st.croupa].toLowerCase()}`];
+  if(st.hist==='super')L.push(`*Cor da capa:* ${st.capa}`);
+  if(isCen())L.push(`*Trabalha na Central:* ${({pai:'Papai',mae:'Mamãe',tio:'Tio'})[st.cTrab]}`);
+  if(isFut())L.push(`*Time:* ${String(st.timeNome||'').trim()||'Estrela FC'} · uniforme ${KITS[st.timeKit].n.toLowerCase()}`);
+  if(+st.cadeira||+st.aparelho)L.push(`*Inclusão:* ${[+st.cadeira?'cadeira de rodas':'',+st.aparelho?'aparelho auditivo':''].filter(Boolean).join(' e ')}`);
+  if(st.fam.length){L.push('*Família e amigos:*');st.fam.forEach(M=>L.push(`  • ${famTxt(M)}${String(M.desc||'').trim()?' – '+M.desc.trim():''}`))}
+  L.push(`*Bichinhos:* ${petsTxt()}`);
+  L.push('',`*Formato:* ${f[1]} – R$ ${f[2]},00`,`*Pagamento:* Pix (envio o comprovante a seguir)`,`*Responsável:* ${st.resp.trim()}`);
+  if(st.fmt!=='pdf'&&st.local.trim())L.push(`*Entrega:* ${st.local.trim()}`);
+  if(st.obs.trim())L.push(`*Observações:* ${st.obs.trim()}`);
+  // código para preencher o app automaticamente (uso interno)
+  const cod={v:1,...st};if(st.pet.tipo==='nenhum')cod.pet2={tipo:'nenhum',nome:''};delete cod.resp;delete cod.local;delete cod.obs;delete cod.fmt;
+  L.push('',`Código: GL1-${btoa(unescape(encodeURIComponent(JSON.stringify(cod))))}`);
+  return L.join('\n');
+}
+// FIM FUNÇÃO: mensagem
+
+// INÍCIO FUNÇÃO: enviar (confere o que falta e abre o WhatsApp)
+function enviar(){
+  tried=true;
+  const falta=[];
+  if(!st.hist)falta.push('a história');
+  if(!nomeOk2())falta.push('o nome da criança');
+  if(!isBaby()&&!st.idade)falta.push('a idade');
+  if(!st.fmt)falta.push('o formato');
+  if(!st.resp.trim())falta.push('o seu nome');
+  draw();
+  const gi=document.getElementById('goInfo');
+  if(falta.length){gi.innerHTML=`<span class="err">Falta preencher: ${falta.join(', ')}.</span>`;return}
+  const url=`https://wa.me/${WHATS}?text=${encodeURIComponent(mensagem())}`;
+  window.open(url,'_blank','noopener');
+}
+// FIM FUNÇÃO: enviar
+
+// ----- eventos -----
+document.querySelector('main').addEventListener('click',e=>{
+  if(e.target.closest('#addFam')){st.fam.push({rel:'mae',nome:'',desc:''});draw();return}
+  const d=e.target.closest('[data-mdel]');if(d){st.fam.splice(+d.dataset.mdel,1);draw();return}
+  const b=e.target.closest('[data-k]');if(!b)return;
+  const k=b.dataset.k,v=b.dataset.v;
+  if(k==='pettipo')st.pet.tipo=v;
+  else if(k==='pet2tipo')st.pet2.tipo=v;
+  else st[k]=['pele','ccab','olhos','croupa','oculos','cadeira','aparelho','futBebe'].includes(k)?+v:v;
+  draw();
+  const el=document.querySelector(`[data-k="${k}"][data-v="${v}"]`);if(el)el.focus();
+});
+document.querySelector('main').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.mf){st.fam[+t.dataset.mi][t.dataset.mf]=t.value;if(t.dataset.mf!=='rel')return draw()}
+  if(t.id==='nome')st.nome=t.value;
+  if(t.id==='idade'){const a=parseInt(t.value,10);st.idade=isNaN(a)?'':Math.max(2,Math.min(10,a))}
+  if(t.id==='petNome')st.pet.nome=t.value;
+  if(t.id==='petNome2')st.pet2.nome=t.value;
+  if(t.id==='timeNome')st.timeNome=t.value;
+  if(['resp','local','obs'].includes(t.id))st[t.id]=t.value;
+  draw();
+});
+document.querySelector('main').addEventListener('change',e=>{const t=e.target;if(t.dataset.mf==='rel'){st.fam[+t.dataset.mi].rel=t.value;t.blur();draw()}});
+document.getElementById('send').addEventListener('click',enviar);
+// INÍCIO FUNÇÃO: pixCopiar (mostra e copia a chave Pix)
+document.getElementById('pixKey').textContent=PIX;
+document.getElementById('pixCopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(PIX);b.textContent='Copiada! ✓'}catch(_){const r=document.createRange();r.selectNodeContents(document.getElementById('pixKey'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);b.textContent='Selecionada: copie'}setTimeout(()=>b.textContent='Copiar chave',2500)});
+// FIM FUNÇÃO: pixCopiar
+draw();
+}
+</script>
+</body>
+</html>
