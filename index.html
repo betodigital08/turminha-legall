@@ -555,6 +555,7 @@ function draw(){
   $('sv8').textContent=petsTxt();
   const f=FMT.find(x=>x[0]===st.fmt);
   $('sv9').textContent=f?`${f[1]} · R$ ${f[2]},00`:'';
+  codigoPedido().then(c=>{CODIGO=c}); // deixa o código pronto antes de enviar
   $('goInfo').textContent=f?`Total: R$ ${f[2]},00 no Pix · 2 PDFs (colorido + para colorir)`:'Escolha a história';
 }
 // FIM FUNÇÃO: draw
@@ -594,6 +595,23 @@ function famDraw(){
 }
 // FIM FUNÇÃO: famDraw
 
+// valores padrão do pedido: o código só leva o que for diferente disto (fica mais curto)
+const DEF_PED={gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,corpo:'medio',altura:'medio',cadeira:0,aparelho:0,futBebe:0,timeNome:'',timeKit:'rubro',capa:'vermelha',cTrab:'pai'};
+let CODIGO='';
+// INÍCIO FUNÇÃO: codigoPedido (monta o código curto: só o que mudou, compactado)
+async function codigoPedido(){
+  const c={nome:st.nome,hist:st.hist,idade:st.idade};
+  Object.keys(DEF_PED).forEach(k=>{if(st[k]!==undefined&&String(st[k])!==String(DEF_PED[k]))c[k]=st[k]});
+  if(st.fam.length)c.fam=st.fam.map(M=>{const o={rel:M.rel};if(String(M.nome||'').trim())o.nome=M.nome.trim();if(String(M.desc||'').trim())o.desc=M.desc.trim();return o});
+  if(st.pet.tipo!=='nenhum'){c.pet={tipo:st.pet.tipo,nome:st.pet.nome||''};if(st.pet2.tipo!=='nenhum')c.pet2={tipo:st.pet2.tipo,nome:st.pet2.nome||''}}
+  const json=JSON.stringify(c),b64=u=>{let t='';u.forEach(x=>t+=String.fromCharCode(x));return btoa(t)};
+  try{
+    const cs=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return 'GL2-'+b64(new Uint8Array(await new Response(cs).arrayBuffer()));
+  }catch(e){return 'GL1-'+btoa(unescape(encodeURIComponent(json)))}
+}
+// FIM FUNÇÃO: codigoPedido
+
 // INÍCIO FUNÇÃO: mensagem (monta o texto do pedido para o WhatsApp)
 function mensagem(){
   const f=FMT.find(x=>x[0]===st.fmt),n=nomeOk2();
@@ -616,9 +634,7 @@ function mensagem(){
   L.push('',`*Formato:* ${f[1]} – R$ ${f[2]},00`,`*Pagamento:* Pix (envio o comprovante a seguir)`,`*Responsável:* ${st.resp.trim()}`);
   if(st.fmt!=='pdf'&&st.local.trim())L.push(`*Entrega:* ${st.local.trim()}`);
   if(st.obs.trim())L.push(`*Observações:* ${st.obs.trim()}`);
-  // código para preencher o app automaticamente (uso interno)
-  const cod={v:1,...st};if(st.pet.tipo==='nenhum')cod.pet2={tipo:'nenhum',nome:''};delete cod.resp;delete cod.local;delete cod.obs;delete cod.fmt;
-  L.push('',`Código: GL1-${btoa(unescape(encodeURIComponent(JSON.stringify(cod))))}`);
+  L.push('','🔒 *Código do seu gibi* (não apague, é com ele que montamos o seu pedido):',CODIGO);
   return L.join('\n');
 }
 // FIM FUNÇÃO: mensagem
