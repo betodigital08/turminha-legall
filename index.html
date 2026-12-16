@@ -43,6 +43,16 @@ textarea{min-height:80px;resize:vertical}
 .go button{display:block;width:100%;max-width:620px;margin:0 auto;font:inherit;font-weight:900;font-size:19px;padding:14px;border-radius:14px;border:3px solid var(--line);background:#25D366;color:#0b2a14;cursor:pointer}
 .go small{display:block;text-align:center;font-weight:700;color:var(--soft);margin-top:4px}
 .err{color:var(--r);font-weight:800}
+.go .alt{background:#fff;color:var(--ink);font-size:14px;padding:8px;margin-top:6px;border-width:2px}
+.ent{position:fixed;inset:0;background:rgba(29,27,58,.75);display:grid;place-items:center;z-index:50;padding:14px}
+.ent[hidden]{display:none}
+.ent .cx{background:#fff;border:4px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:20px;text-align:center;box-shadow:6px 6px 0 var(--line)}
+.ent h2{margin:0 0 8px;font-size:24px}
+.ent .bar{height:14px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin:12px 0}
+.ent .bar i{display:block;height:100%;width:0;background:#25D366;transition:width .3s}
+.ent .dl{display:block;margin:10px 0;padding:14px;border-radius:14px;border:3px solid var(--line);background:var(--y);color:var(--ink);font-weight:900;font-size:18px;text-decoration:none}
+.ent .dl.b{background:#fff}
+.ent button{font:inherit;font-weight:800;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;margin:4px}
 .priv{font-size:12px;color:var(--soft);text-align:center;margin-top:18px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 </style>
@@ -99,24 +109,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <input id="petNome2" type="text" maxlength="14" autocomplete="off" placeholder="Nome do segundo bichinho (opcional)" aria-label="Nome do segundo bichinho" style="margin-top:8px"></div></div></details>
 
   <details class="sec" open><summary>9. Pagamento <span class="sv" id="sv9"></span></summary>
-    <div class="f"><span class="lb">O que você recebe</span><div class="fmt" id="c-fmt"></div><p class="note">Você recebe <b>2 arquivos PDF</b> pelo WhatsApp: o gibi <b>colorido</b> e a versão <b>para colorir</b>. É só imprimir em casa.</p></div>
-    <div class="f pix"><span class="lb">Pague R$ 5,00 no Pix</span>
+    <div class="f"><span class="lb">O que você recebe</span><div class="fmt" id="c-fmt"></div><p class="note">Você paga <b>R$ 5,00 no Pix</b> (ou cartão) pelo <b>Mercado Pago</b> e <b>baixa na hora</b> os 2 arquivos PDF: o gibi <b>colorido</b> e a versão <b>para colorir</b>. É só imprimir em casa.</p></div>
+    <details class="f pix"><summary class="lb" style="cursor:pointer">Prefere pagar direto no Pix e receber pelo WhatsApp?</summary>
       <div class="pixbox"><span>Chave Pix (e-mail):</span><b id="pixKey"></b><button type="button" class="chip" id="pixCopy">Copiar chave</button></div>
-      <p class="note">Depois de tocar em <b>Enviar pedido</b>, mande o <b>comprovante do Pix</b> na mesma conversa. O gibi chega em até 24 horas.</p></div>
+      <p class="note">Pague para esta chave, toque em <b>Pedir pelo WhatsApp</b> (botão de baixo) e mande o <b>comprovante</b> na mesma conversa. O gibi chega em até 24 horas.</p></details>
     <div class="f"><label class="lb" for="resp">Seu nome</label><input id="resp" type="text" maxlength="40" autocomplete="name" placeholder="Quem está fazendo o pedido"></div>
     <div class="f" id="f-local" hidden><label class="lb" for="local">Bairro e cidade para entrega</label><input id="local" type="text" maxlength="60" placeholder="Ex.: Centro, Barra de São João"></div>
     <div class="f"><label class="lb" for="obs">Observações (opcional)</label><textarea id="obs" maxlength="300" placeholder="Algum detalhe especial? Ex.: alimento que não gosta, presente para o aniversário dia 20…"></textarea></div></details>
 
   <p class="priv">Os dados são usados só para montar o gibi e ficam na conversa do WhatsApp. Nada é guardado neste site.</p>
 </main>
-<div class="go"><button id="send" type="button">Enviar pedido pelo WhatsApp</button><small id="goInfo"></small></div>
+<div class="go"><button id="pagar" type="button">💳 Pagar R$ 5 e baixar o gibi agora</button><small id="goInfo"></small><button id="send" class="alt" type="button">ou pedir pelo WhatsApp</button></div>
+<div class="ent" id="ent" hidden role="dialog" aria-modal="true" aria-labelledby="entT"><div class="cx">
+  <h2 id="entT">Preparando…</h2><p id="entM"></p><div class="bar" id="entBar" hidden><i id="entP"></i></div><div id="entB"></div></div></div>
 <script>
 {
 // ============================================================
 // >>> COLOQUE AQUI O SEU WHATSAPP: 55 + DDD + número, só números <<<
 const WHATS='5521966488617';
 // chave Pix que aparece no fim do formulário
-const PIX='betolegalbsj@gmail.com';
+const PIX='betoeeliana19@gmail.com';
+// >>> ENDEREÇO DO SERVIDOR DE PAGAMENTO (Cloudflare Worker) <<<
+const SERVIDOR='https://gibi-legal-pagamento.betoeeliana19.workers.dev';
 // ============================================================
 const INK='#1d1b3a';
 const O=`stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
@@ -639,8 +653,8 @@ function mensagem(){
 }
 // FIM FUNÇÃO: mensagem
 
-// INÍCIO FUNÇÃO: enviar (confere o que falta e abre o WhatsApp)
-function enviar(){
+// INÍCIO FUNÇÃO: conferir (confere o que falta preencher)
+function conferir(){
   tried=true;
   const falta=[];
   if(!st.hist)falta.push('a história');
@@ -650,11 +664,103 @@ function enviar(){
   if(!st.resp.trim())falta.push('o seu nome');
   draw();
   const gi=document.getElementById('goInfo');
-  if(falta.length){gi.innerHTML=`<span class="err">Falta preencher: ${falta.join(', ')}.</span>`;return}
+  if(falta.length){gi.innerHTML=`<span class="err">Falta preencher: ${falta.join(', ')}.</span>`;return false}
+  return true;
+}
+// FIM FUNÇÃO: conferir
+
+// INÍCIO FUNÇÃO: enviar (pedido pelo WhatsApp, pagando direto no Pix)
+function enviar(){
+  if(!conferir())return;
   const url=`https://wa.me/${WHATS}?text=${encodeURIComponent(mensagem())}`;
   window.open(url,'_blank','noopener');
 }
 // FIM FUNÇÃO: enviar
+
+// ===== PAGAMENTO AUTOMÁTICO E ENTREGA DOS PDFs =====
+const $=id=>document.getElementById(id);
+
+// INÍCIO FUNÇÃO: ent (mostra a janelinha de pagamento/entrega)
+function ent(tit,msg,botoes='',prog=-1){
+  $('ent').hidden=false;$('entT').textContent=tit;$('entM').innerHTML=msg;$('entB').innerHTML=botoes;
+  $('entBar').hidden=prog<0;if(prog>=0)$('entP').style.width=prog+'%';
+}
+// FIM FUNÇÃO: ent
+
+// INÍCIO FUNÇÃO: servidor (conversa com o servidor de pagamento)
+async function servidor(rota,dados){
+  const r=await fetch(SERVIDOR.replace(/\/$/,'')+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});
+  return r.json();
+}
+// FIM FUNÇÃO: servidor
+
+// INÍCIO FUNÇÃO: pagar (guarda o pedido e leva o cliente para o Mercado Pago)
+async function pagar(){
+  if(!conferir())return;
+  if(!/^https:/.test(SERVIDOR)){ent('Quase lá!','O pagamento automático ainda está sendo ligado. Por enquanto, use <b>pedir pelo WhatsApp</b>.','<button onclick="this.closest(\'.ent\').hidden=true">Ok</button>');return}
+  ent('Abrindo o pagamento…','Você vai para o <b>Mercado Pago</b>. Depois de pagar, volte para esta página que o seu gibi fica pronto na hora.');
+  try{
+    const codigo=await codigoPedido(),nonce=Math.random().toString(36).slice(2,12).padEnd(10,'0');
+    const ped={codigo,nonce,nome:nomeOk2(),t:Date.now()};
+    localStorage.setItem('gibiPedido',JSON.stringify(ped));
+    const j=await servidor('/criar',ped);
+    if(!j.link)throw new Error(j.erro||'sem link');
+    location.href=j.link;
+  }catch(e){ent('Ops!','Não consegui abrir o pagamento agora. Tente de novo em instantes ou use <b>pedir pelo WhatsApp</b>.','<button onclick="this.closest(\'.ent\').hidden=true">Fechar</button>')}
+}
+// FIM FUNÇÃO: pagar
+
+// INÍCIO FUNÇÃO: abrirMotor (destranca o motor do gibi com a chave recebida e prepara num quadro escondido)
+async function abrirMotor(chave){
+  const bin=new Uint8Array(await (await fetch('motor.bin',{cache:'no-store'})).arrayBuffer());
+  const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chave),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:bin.slice(0,12)},k,bin.slice(12));
+  const html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;left:-3000px;top:0;width:1100px;height:900px;border:0;visibility:hidden';
+  f.srcdoc=html;document.body.appendChild(f);
+  await new Promise(r=>f.onload=r);
+  for(let i=0;i<50&&!f.contentWindow.gibiMotor;i++)await new Promise(r=>setTimeout(r,100));
+  return f.contentWindow.gibiMotor;
+}
+// FIM FUNÇÃO: abrirMotor
+
+// INÍCIO FUNÇÃO: entregar (confere o pagamento e gera os 2 PDFs no aparelho do cliente)
+async function entregar(ped,tentativa=0){
+  ent('Conferindo o pagamento…','Só um instante.');
+  let j;
+  try{j=await servidor('/liberar',ped)}catch(e){j={ok:false,status:'rede'}}
+  if(!j.ok){
+    if(tentativa<36){ent('Aguardando o pagamento…',`Assim que o Mercado Pago confirmar, o seu gibi começa a ser feito. <br><small>(${j.status==='rede'?'sem conexão, tentando de novo':'conferindo a cada 5 segundos'})</small>`,'<button id="entJa">Já paguei, conferir agora</button><button id="entSair">Fechar</button>');
+      const t=setTimeout(()=>entregar(ped,tentativa+1),5000);
+      $('entJa').onclick=()=>{clearTimeout(t);entregar(ped,tentativa+1)};$('entSair').onclick=()=>{clearTimeout(t);$('ent').hidden=true};return}
+    ent('Pagamento não encontrado','Se você já pagou, toque em conferir de novo. Se precisar, chame a gente no WhatsApp.',`<button id="entJa">Conferir de novo</button><a class="dl b" href="https://wa.me/${WHATS}?text=${encodeURIComponent('Oi! Paguei o gibi e não consegui baixar. Pedido de '+(ped.nome||''))}">Falar no WhatsApp</a>`);
+    $('entJa').onclick=()=>entregar(ped,0);return}
+  try{
+    ent('Pagamento confirmado! 🎉','Estamos desenhando o gibi de <b>'+esc(ped.nome||'')+'</b>…','',3);
+    const motor=await abrirMotor(j.chave);
+    const r=await motor.gerar(ped.codigo,t=>{const m=t.match(/página (\d+) de (\d+)/);const col=/colorir/.test(t);if(m)ent('Pagamento confirmado! 🎉','Desenhando o gibi de <b>'+esc(ped.nome||'')+'</b>…<br><small>'+(col?'versão para colorir':'versão colorida')+'</small>','',Math.round(((col?+m[2]:0)+ +m[1])/(2*+m[2])*100))});
+    const u1=URL.createObjectURL(r.colorido),u2=URL.createObjectURL(r.colorir);
+    ped.feito=Date.now();localStorage.setItem('gibiPedido',JSON.stringify(ped));
+    ent('Seu gibi está pronto! 📚','Toque para baixar os 2 arquivos e imprimir em casa:',
+      `<a class="dl" href="${u1}" download="Gibi-Legal-${r.arq}-colorido.pdf">⬇ Gibi colorido</a><a class="dl b" href="${u2}" download="Gibi-Legal-${r.arq}-para-colorir.pdf">⬇ Gibi para colorir</a><p style="font-size:13px">Os arquivos ficam na pasta <b>Downloads</b>. Obrigado por comprar com a Turminha Legal! 💛</p><button id="entSair">Fechar</button>`);
+    $('entSair').onclick=()=>{$('ent').hidden=true};
+  }catch(e){ent('Ops!','O pagamento foi confirmado, mas não consegui montar o gibi neste aparelho. Chame a gente no WhatsApp que enviamos os PDFs. 💛',`<a class="dl" href="https://wa.me/${WHATS}?text=${encodeURIComponent('Oi! Paguei o gibi de '+(ped.nome||'')+' e não consegui baixar.\n\n🔒 Código: '+ped.codigo)}">Falar no WhatsApp</a>`)}
+}
+// FIM FUNÇÃO: entregar
+
+// INÍCIO FUNÇÃO: entregaAoAbrir (quando o cliente volta do Mercado Pago, já confere e entrega)
+function entregaAoAbrir(){
+  let ped=null;try{ped=JSON.parse(localStorage.getItem('gibiPedido')||'null')}catch(e){}
+  const q=new URLSearchParams(location.search);
+  if(!ped||!/^https:/.test(SERVIDOR))return;
+  if(q.get('pago')==='0'){ent('O pagamento não foi concluído','Você pode tentar de novo quando quiser.','<button onclick="this.closest(\'.ent\').hidden=true">Ok</button>');return}
+  if(q.get('pago')==='1'||(!ped.feito&&Date.now()-ped.t<86400000)){history.replaceState(null,'',location.pathname);entregar(ped);return}
+  if(ped.feito&&Date.now()-ped.feito<7*86400000){
+    const b=document.createElement('button');b.className='alt';b.type='button';b.textContent='⬇ Baixar de novo o gibi de '+(ped.nome||'');b.onclick=()=>entregar(ped);
+    document.querySelector('.go').appendChild(b);
+  }
+}
+// FIM FUNÇÃO: entregaAoAbrir
 
 // ----- eventos -----
 document.querySelector('main').addEventListener('click',e=>{
@@ -681,6 +787,8 @@ document.querySelector('main').addEventListener('input',e=>{
 });
 document.querySelector('main').addEventListener('change',e=>{const t=e.target;if(t.dataset.mf==='rel'){st.fam[+t.dataset.mi].rel=t.value;t.blur();draw()}});
 document.getElementById('send').addEventListener('click',enviar);
+document.getElementById('pagar').addEventListener('click',pagar);
+entregaAoAbrir();
 // INÍCIO FUNÇÃO: pixCopiar (mostra e copia a chave Pix)
 document.getElementById('pixKey').textContent=PIX;
 document.getElementById('pixCopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(PIX);b.textContent='Copiada! ✓'}catch(_){const r=document.createRange();r.selectNodeContents(document.getElementById('pixKey'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);b.textContent='Selecionada: copie'}setTimeout(()=>b.textContent='Copiar chave',2500)});
