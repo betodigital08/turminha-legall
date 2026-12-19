@@ -13,7 +13,17 @@ header h1{margin:0;font:900 30px/1.1 system-ui,sans-serif;letter-spacing:.02em;c
 header p{margin:6px 0 0;font-weight:700}
 main{max-width:620px;margin:0 auto;padding:16px 14px 120px}
 .prev{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;display:flex;align-items:center;gap:12px;border-bottom:2px dashed #e6d8a8;margin-bottom:12px}
-.prev svg{width:66px;height:114px;transition:transform .2s;flex:none;background:#ffe58a;border:3px solid var(--line);border-radius:14px}
+.prev svg{height:114px;width:auto;min-width:66px;max-width:62vw;transition:transform .2s,height .25s;flex:none;background:#ffe58a;border:3px solid var(--line);border-radius:14px}
+.prev.ap svg{height:190px}.prev.ap img{display:none}
+@media(min-width:900px){
+  main{max-width:1060px;display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:30px;align-items:start}
+  main>*{grid-column:2}
+  main>.prev{grid-column:1;grid-row:1/span 60;align-self:start;top:16px;flex-direction:column;text-align:center;background:#ffe58a;border:4px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--line);padding:14px;margin:0;max-height:calc(100vh - 150px);overflow:hidden}
+  main>.prev svg,.prev.ap svg{width:100%;max-width:none;height:min(44vh,420px);border:0;background:transparent}
+  main>.prev img,.prev.ap img{display:none!important}
+  main>.prev small::after{content:' · é assim que vai aparecer no gibi';font-weight:600}
+  main>.prev b{font-size:26px}
+}
 .prev img{width:70px;height:100px;object-fit:cover;flex:none;border:3px solid var(--line);border-radius:8px}
 .prev img[hidden]{display:none}
 .prev b{display:block;font-size:20px}.prev small{color:var(--soft);font-weight:700}
@@ -156,7 +166,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <details class="sec" open><summary>7. Família e amigos <span class="sv" id="sv7"></span></summary>
     <p class="chama">💛 Coloque a família na história! Cada pessoa aparece com o nome dela.</p>
-    <p class="note" style="margin:0 0 10px">Até 4 pessoas. Toque em <b>"Mudar aparência"</b> para escolher pele, cabelo, óculos e roupa de cada uma. Se não mexer, elas aparecem do jeito padrão.</p>
+    <p class="note" style="margin:0 0 10px">Até 6 pessoas: as 4 primeiras aparecem nas cenas da história; a 5ª e a 6ª aparecem na página <b>"Minha família"</b> e no final. Toque em <b>"Mudar aparência"</b> para escolher pele, cabelo, óculos e roupa de cada uma. Se não mexer, elas aparecem do jeito padrão.</p>
     <div id="fam"></div>
     <button class="chip" id="addFam" type="button">+ Adicionar pessoa</button></details>
 
@@ -236,7 +246,7 @@ const REL={
 let st={nome:'Ana',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,hist:'estrela',idade:5,
   fam:[{rel:'vovo_f',nome:'Lúcia',pele:1,olhos:0,...REL.vovo_f.def}],pet:{tipo:'cao',nome:'Pipoca'}};
 if(!Array.isArray(st.fam))st.fam=[];
-st.fam=st.fam.filter(M=>M&&REL[M.rel]).slice(0,4);
+st.fam=st.fam.filter(M=>M&&REL[M.rel]).slice(0,6);
 if(!st.pet||typeof st.pet!=='object')st.pet={tipo:'cao',nome:'Pipoca'};
 
 // INÍCIO FUNÇÃO: esc (protege o texto digitado antes de ir para o desenho)
@@ -558,6 +568,16 @@ const look=M=>({olhos:0,idade:6,...M,tipo:REL[M.rel].tipo});
 
 
 // ===== PEDIDO: dados e tela =====
+// INÍCIO FUNÇÃO: grupoPrev (boneco da criança com a família ao lado, para a prévia enquanto configura)
+function grupoPrev(HK,fam,lk){
+  const L=fam.slice(0,6).map(lk),pos=L.length>4?[-118,118,-236,236,-354,354]:[-150,150,-300,300]; // com 5 ou 6 pessoas ficam mais juntinhos, para o boneco não ficar pequeno
+  const all=[HK,...L],top=Math.min(...all.map(K=>headY(0,1,K)))-85;
+  const xs=[0,...L.map((_,i)=>pos[i])],x0=Math.min(...xs)-100,x1=Math.max(...xs)+100;
+  let g='';for(let i=L.length-1;i>=0;i--)g+=kid(pos[i],0,1,{},L[i]);
+  g+=kid(0,0,1,{},HK);
+  return {svg:g,vb:`${x0} ${top.toFixed(1)} ${x1-x0} ${(-top+10).toFixed(1)}`};
+}
+// FIM FUNÇÃO: grupoPrev
 // INÍCIO FUNÇÃO: emAlta (destaque da época no topo da lista de histórias)
 const EM_ALTA=(()=>{const d=new Date(),m=d.getMonth()+1,dia=d.getDate(),md=m*100+dia;
   const T=[[1115,1231,'🎄 Em alta: Natal','natal','O Natal'],[301,420,'🐰 Em alta: Páscoa','pascoa','A Páscoa'],[421,512,'💐 Em alta: Dia das Mães','maes','Dia das Mães'],[715,812,'👨 Em alta: Dia dos Pais','pais','Dia dos Pais'],[915,1012,'🎈 Em alta: Dia das Crianças','criancas','Dia das Crianças'],[1001,1015,'🍎 Em alta: Dia do Professor','professor','Dia do Professor'],[110,220,'🎭 Em alta: Carnaval','carnaval','O Carnaval'],[601,630,'🔥 Em alta: Festa Junina','junina','Festa Junina']];
@@ -566,7 +586,7 @@ const EM_ALTA=(()=>{const d=new Date(),m=d.getMonth()+1,dia=d.getDate(),md=m*100
 // INÍCIO FUNÇÃO: capaPrevia (capa de prévia: criança + família do jeito escolhido, com marca d'água — não usa o motor do gibi)
 function capaPrevia(){
   const nome=nomeOk2(),tit=(HNOME[st.hist]||'').toUpperCase();
-  const fam=st.fam.slice(0,4),pos=[[135,1.4],[465,1.4],[52,1.2],[548,1.2]];
+  const fam=st.fam.slice(0,6),pos=fam.length>4?[[172,1.22],[428,1.22],[108,1.06],[492,1.06],[52,.92],[548,.92]]:[[135,1.4],[465,1.4],[52,1.2],[548,1.2]];
   let g=`<rect width="600" height="848" fill="#ffd23f"/>`+[...Array(120)].map((_,i)=>`<circle cx="${(i%10)*62+(Math.floor(i/10)%2?31:0)}" cy="${Math.floor(i/10)*72+20}" r="5" fill="#fff" opacity=".35"/>`).join('');
   g+=`<rect x="30" y="34" width="540" height="190" rx="22" fill="#fff" stroke="#1d1b3a" stroke-width="7" transform="rotate(-2 300 130)"/>`;
   g+=`<text x="300" y="92" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="30" fill="#1d1b3a" transform="rotate(-2 300 130)">O GIBI DE</text>`;
@@ -578,10 +598,10 @@ function capaPrevia(){
   // a criança nunca fica maior que os adultos: os adultos precisam ser pelo menos 15% mais altos
   let hs=1.4;const alt=(sc,L)=>792-headY(792,sc,L);
   fam.forEach((M,i)=>{const L=look(M);if(L.tipo!=='crianca'){const lim=alt(pos[i][1],L)/(L.tipo==='idoso'?1.1:1.15);while(alt(hs,HK)>lim&&hs>.6)hs-=.02}});
-  fam.forEach((M,i)=>{const [x,sc]=pos[i];g+=kid(x,790,sc,{},look(M))});
+  for(let i=fam.length-1;i>=0;i--){const [x,sc]=pos[i];g+=kid(x,790,sc,{},look(fam[i]))} // os de fora primeiro, os do meio por cima
   g+=kid(300,792,hs,{up:true},HK);
   const pets=[st.pet,st.pet2].filter(p=>p&&p.tipo&&p.tipo!=='nenhum');
-  pets.forEach((p,i)=>{g+=`<text x="${i?60:540}" y="800" text-anchor="middle" font-size="64">${p.tipo==='gato'?'🐱':'🐶'}</text>`});
+  pets.forEach((p,i)=>{g+=`<text x="${i?60:540}" y="${fam.length>4?836:800}" text-anchor="middle" font-size="${fam.length>4?48:64}">${p.tipo==='gato'?'🐱':'🐶'}</text>`});
   g+=`<circle cx="70" cy="300" r="0"/><g transform="rotate(-28 300 470)" opacity=".28"><text x="300" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="150" fill="#fff" stroke="#1d1b3a" stroke-width="5">PRÉVIA</text></g>`;
   return `<svg viewBox="0 0 600 848" aria-label="Prévia da capa">${g}</svg>`;
 }
@@ -596,6 +616,11 @@ function abrirPrevia(){
 }
 // FIM FUNÇÃO: capaPrevia
 document.getElementById('verPrev').addEventListener('click',abrirPrevia);
+// INÍCIO FUNÇÃO: prevAparencia (no celular o boneco cresce enquanto a pessoa escolhe a aparência)
+if('IntersectionObserver' in window){const pr=document.querySelector('.prev'),vis=new Set();
+  const io=new IntersectionObserver(es=>{es.forEach(en=>en.isIntersecting?vis.add(en.target):vis.delete(en.target));pr.classList.toggle('ap',vis.size>0)},{rootMargin:'-30% 0px -40% 0px'});
+  ['sv3','sv4','sv5','sv6','sv7'].forEach(id=>{const d=document.getElementById(id);if(d)io.observe(d.closest('details'))})}
+// FIM FUNÇÃO: prevAparencia
 const HIST=[...EM_ALTA,['Séries: uma aventura em capítulos ✨ NOVO',[['det1','Detetive: o Ursinho Sumido (Ep. 1)'],['det2','Detetive: a Chave Misteriosa (Ep. 2)']]],['Aventuras',[['estrela','A Estrela Perdida'],['super','Super-Herói ao Resgate'],['dino','Os Dinossauros'],['mar','O Fundo do Mar'],['futebol','O Primeiro Jogo'],['shopping','Aventura no Shopping']]],
  ['Aniversário e Datas Especiais',[['aniver','O Aniversário'],['natal','O Natal'],['pascoa','A Páscoa'],['maes','Dia das Mães'],['pais','Dia dos Pais'],['criancas','Dia das Crianças'],['carnaval','O Carnaval'],['junina','Festa Junina'],['indep','Independência do Brasil'],['professor','Dia do Professor'],['arvore','Dia da Árvore']]],
  ['Hábitos e Emoções',[['irmaozinho','Chegou um Bebê Lá em Casa'],['escola','Primeiro Dia de Escola'],['dentes','O Mistério dos Dentes'],['comida','Detetive dos Sabores'],['tarefas','Quadro de Estrelas'],['solidaria','A Caixa da Solidariedade']]],
@@ -680,7 +705,7 @@ function draw(){
   famDraw();
   // prévia
   const n=nomeOk2();
-  {const pv=$('pv'),nv=kid(0,0,1,{},{...st,idade:isBaby()?3:(st.idade||5)});if(pv.innerHTML!==nv){const mudou=pv.innerHTML!=='';pv.innerHTML=nv;if(mudou){pv.style.transform='scale(1.15)';setTimeout(()=>pv.style.transform='',220)}}}
+  {const pv=$('pv'),gp=grupoPrev({...st,idade:isBaby()?3:(st.idade||5)},st.fam,look);if(pv.innerHTML!==gp.svg){const mudou=pv.innerHTML!=='';pv.setAttribute('viewBox',gp.vb);pv.innerHTML=gp.svg;if(mudou){pv.style.transform='scale(1.08)';setTimeout(()=>pv.style.transform='',220)}}}
   $('pvNome').textContent=n||'Seu herói';
   $('pvInfo').textContent=st.hist?HNOME[st.hist]:'Escolha a história';
   // resumos
@@ -780,7 +805,7 @@ function famDraw(){
     ${L('Cor da roupa',sw(i,'croupa',CROUPA,CROUPA_N,G_CROUPA,M.croupa))}
     <button type="button" class="chip sm" data-mclose="${i}" style="background:var(--y)">Pronto ✓</button>
     </details></div></div>`}).join('');
-  document.getElementById('addFam').hidden=st.fam.length>=4;
+  document.getElementById('addFam').hidden=st.fam.length>=6;
   box.querySelectorAll('.memd').forEach(d=>d.addEventListener('toggle',()=>{const i=+d.dataset.mcard;if(d.open){famOpen=i;box.querySelectorAll('.memd').forEach(o=>{if(o!==d&&o.open)o.open=false})}else if(famOpen===i)famOpen=-1}));
 }
 // FIM FUNÇÃO: famDraw
@@ -838,7 +863,7 @@ function aplicarDados(c){
   novo.pet={tipo:'nenhum',nome:'',...(c.pet||{})};novo.pet2={tipo:'nenhum',nome:'',...(c.pet2||{})};
   Object.assign(st,novo);
   if(c.resp)st.resp=c.resp;
-  st.fam=(c.fam||[]).slice(0,4).map(famNova); // depois da pele da criança, que é a base da família
+  st.fam=(c.fam||[]).slice(0,6).map(famNova); // depois da pele da criança, que é a base da família
   famOpen=-1;
   if(st.idade==='')st.idade=''; // bebê: a idade fica para escolher
   const v=(id,x)=>{const e=document.getElementById(id);if(e)e.value=x==null?'':x};
