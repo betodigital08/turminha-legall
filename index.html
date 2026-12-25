@@ -165,7 +165,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <!-- INÍCIO BLOCO: pedido rápido (com nome, idade e história já dá para pedir; o resto é opcional) -->
   <div class="rapido" id="rapido">
     <b>✨ Pronto! Já dá para pedir.</b>
-    <span>Com nome, idade, história, pele e cabelo, o herói já fica a cara da criança. O resto é opcional: corpo, roupa, família e bichinho.</span>
+    <span>Com nome, idade, história, pele e cabelo, o herói já fica a cara da criança. Só falta escolher quem vai junto. O resto é opcional: corpo, roupa, mais pessoas da família e bichinho.</span>
+    <div class="f" style="margin:8px 0 10px"><span class="lb">Quem vai junto nas aventuras? 💛</span><div id="c-comp"></div><span class="note" style="display:block;margin-top:4px">Essa pessoa acompanha a criança nas histórias. Quer mais gente? Coloque em "Família e amigos".</span></div>
     <button type="button" class="pvbtn" id="verPrev2">👀 Ver a capa e pedir</button>
     <button type="button" class="lk" id="caprichar">✏️ Quero caprichar nos detalhes</button>
   </div>
@@ -669,7 +670,7 @@ function capaPrevia(){
   return capaSVG(st.hist,0,`<text x="300" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="120" fill="#fff" opacity=".35" stroke="#1d1b3a" stroke-opacity=".25" stroke-width="3" transform="rotate(-25 300 480)">PRÉVIA</text>`);
 }
 function abrirPrevia(){
-  if(!st.hist||!nomeOk2()){setTimeout(()=>conferir(),0);return}
+  if(!st.hist||!nomeOk2()||!compAtual()||!honraOk()){setTimeout(()=>conferir(),0);return}
   const d=document.createElement('div');d.className='pvov';
   d.innerHTML=`<div class="pvbox">${capaPrevia()}<p>✨ Esta é só uma prévia da capa. No gibi completo vêm 12 páginas com a história, a família e a versão para colorir 🖍️</p><button type="button" class="cta">💳 Quero meu gibi por ${real(PRECO_AT())}</button><button type="button" class="fec">Voltar e ajustar</button></div>`;
   document.body.appendChild(d);
@@ -726,6 +727,19 @@ let tried=false;
 const nm=(list,v)=>(list.find(x=>String(x[0])===String(v))||['',''])[1];
 // FIM FUNÇÃO: nm
 
+// INÍCIO FUNÇÃO: honraOk (Dia das Mães/dos Pais: a pessoa homenageada está na família?)
+const HOMENAGEM={maes:[['mae','vovo_f','tia'],'Mamãe, Vovó ou Tia'],pais:[['pai','vovo_m','tio'],'Papai, Vovô ou Tio']};
+const honraOk=()=>{const H=HOMENAGEM[st.hist];return !H||st.fam.some(M=>H[0].includes(M.rel))};
+// FIM FUNÇÃO: honraOk
+// INÍCIO FUNÇÃO: companhia (quem vai junto nas aventuras: o 1º adulto da família; nada é inventado)
+const COMP_OPC=[['mae','Mamãe'],['pai','Papai'],['vovo_f','Vovó'],['vovo_m','Vovô'],['tia','Tia'],['tio','Tio']];
+const compAtual=()=>{const A=st.fam.find(M=>REL[M.rel]&&REL[M.rel].tipo!=='crianca');return A?A.rel:''};
+function setComp(rel){
+  const i=st.fam.findIndex(M=>M.rel===rel);
+  if(i>=0){const [M]=st.fam.splice(i,1);st.fam.unshift(M)}
+  else st.fam=[{rel,nome:'',pele:st.pele,olhos:0,...REL[rel].def},...st.fam].slice(0,6);
+}
+// FIM FUNÇÃO: companhia
 // INÍCIO FUNÇÃO: chG (botões de texto agrupados)
 function chG(k,list,groups,cur){
   const name=Object.fromEntries(list);
@@ -870,6 +884,7 @@ function draw(){
   $('petNome2').hidden=st.pet2.tipo==='nenhum';
   {const T=[['p','Pequeno'],['m','Médio'],['g','Grande']];
    $('f-petlook').hidden=st.pet.tipo==='nenhum';$('f-pet2look').hidden=st.pet.tipo==='nenhum'||st.pet2.tipo==='nenhum';
+   $('c-comp').innerHTML=chAll('comp',COMP_OPC,compAtual());
    if(st.pet.tipo!=='nenhum'){$('c-pettam').innerHTML=chAll('pettam',T,st.pet.tam||'m');$('c-petcor').innerHTML=petSw('petcor',st.pet)}
    if(st.pet2.tipo!=='nenhum'){$('c-pet2tam').innerHTML=chAll('pet2tam',T,st.pet2.tam||'m');$('c-pet2cor').innerHTML=petSw('pet2cor',{...st.pet2,cor:st.pet2.cor||(st.pet2.tipo==='gato'?'preto':'manchado')})}}
   $('c-fmt').innerHTML=FMT.map(([k,t,p])=>`<button type="button" class="chip" data-k="fmt" data-v="${k}" aria-pressed="${st.fmt===k}"><span>${t}</span><span>${precoTxt(p)}</span></button>`).join('')+(tried&&!st.fmt?'<p class="err">Escolha o formato.</p>':'');
@@ -1122,6 +1137,11 @@ function conferir(whats=false){
   if(!st.hist){falta.push('a história');campos.push('c-hist')}
   if(!nomeOk2()){falta.push('o nome da criança');campos.push('nome')}
   if(!isBaby()&&!st.idade){falta.push('a idade');campos.push('idade')}
+  if(!compAtual()){falta.push('quem vai junto nas aventuras');campos.push('c-comp')}
+  else{ // Dia das Mães / dos Pais: a pessoa homenageada precisa estar na família (nada é inventado)
+    const H=HOMENAGEM[st.hist];
+    if(!honraOk()){falta.push(`quem será homenageado (escolha ${H[1]} em "Quem vai junto")`);campos.push('c-comp')}
+  }
   if(whats&&!st.resp.trim()){falta.push('o seu nome');campos.push('resp')}
   draw();
   ['nome','idade','resp'].forEach(id=>document.getElementById(id).classList.toggle('inerr',campos.includes(id)));
@@ -1243,7 +1263,8 @@ document.querySelector('main').addEventListener('click',e=>{
   const d=e.target.closest('[data-mdel]');if(d){st.fam.splice(+d.dataset.mdel,1);famOpen=-1;draw();return}
   const b=e.target.closest('[data-k]');if(!b)return;
   const k=b.dataset.k,v=b.dataset.v;
-  if(k==='pettipo'){if(st.pet.tipo!==v)st.pet.cor='';st.pet.tipo=v}
+  if(k==='comp')setComp(v);
+  else if(k==='pettipo'){if(st.pet.tipo!==v)st.pet.cor='';st.pet.tipo=v}
   else if(k==='pet2tipo'){if(st.pet2.tipo!==v)st.pet2.cor='';st.pet2.tipo=v}
   else if(k==='pettam')st.pet.tam=v;
   else if(k==='petcor')st.pet.cor=v;
