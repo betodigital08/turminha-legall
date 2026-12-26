@@ -37,6 +37,19 @@ main{max-width:620px;margin:0 auto;padding:16px 14px 120px}
 .lb{display:block;font-weight:800;margin-bottom:6px}
 .gl{display:block;font-size:12px;font-weight:800;color:var(--soft);margin:2px 0 4px}
 .grp{margin-bottom:8px}
+.pacs{display:flex;gap:10px;margin:2px 0 12px}
+.pacb{flex:1;position:relative;font:inherit;text-align:center;background:#fff;border:3px solid var(--line);border-radius:14px;padding:12px 6px 10px;cursor:pointer;color:var(--ink)}
+.pacb b{display:block;font-size:18px}.pacb .pp{display:block;font-size:22px;font-weight:900;color:#1a8f4a;margin:2px 0}
+.pacb small{display:block;font-size:12px;font-weight:700;color:var(--soft);line-height:1.25}
+.pacb .selo{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#E63946;color:#fff;font-style:normal;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px}
+.pacb[aria-pressed=true]{border-color:var(--b);box-shadow:0 0 0 4px #bcd3ff;background:#eef4ff}
+.pacmsg{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff8e1;border:2px dashed #e0b000;font-weight:800;font-size:14px}
+.hc{position:relative}
+.hc[data-n]::after{content:attr(data-n);position:absolute;top:2px;right:2px;width:30px;height:30px;border-radius:50%;background:var(--b);color:#fff;font-weight:900;font-size:17px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:70;background:#1d1b3a;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:14px;max-width:92%;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pv3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pv3 svg{border-width:2px}
+.pvbox .up{display:block;width:100%;padding:10px;border-radius:14px;border:3px dashed #E63946;background:#fff4f4;font:inherit;font-weight:900;font-size:16px;cursor:pointer;margin-top:8px;color:#b0202c}
+.pvbox .up small{display:block;font-weight:700;font-size:12px;color:var(--soft)}
 .opch{margin:4px 0 14px;padding:12px;border:3px solid var(--b);border-radius:14px;background:#eef4ff;scroll-margin-top:70px}
 .opct{display:block;font-size:16px;margin-bottom:4px}
 .aviso{margin:6px 0 12px;padding:10px 12px;border-radius:12px;background:#e8f9ee;border:2.5px solid #22a559;font-weight:800;line-height:1.35}
@@ -133,6 +146,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <pattern id="tmAlvi" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#ffffff"/><rect x="0" width=".17" height="1" fill="#111111"/><rect x=".33" width=".17" height="1" fill="#111111"/><rect x=".66" width=".17" height="1" fill="#111111"/></pattern>
   <pattern id="tmTri" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#ffffff"/><rect x="0" width=".14" height="1" fill="#7a1f2b"/><rect x=".18" width=".14" height="1" fill="#0b6b3a"/><rect x=".36" width=".14" height="1" fill="#7a1f2b"/><rect x=".54" width=".14" height="1" fill="#0b6b3a"/><rect x=".72" width=".14" height="1" fill="#7a1f2b"/><rect x=".9" width=".1" height="1" fill="#0b6b3a"/></pattern>
   <pattern id="tmRubro" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#111111"/><rect y="0" width="1" height=".17" fill="#d1132a"/><rect y=".33" width="1" height=".17" fill="#d1132a"/><rect y=".66" width="1" height=".17" fill="#d1132a"/></pattern></defs></svg>
+<div id="toastH" class="toast" hidden></div>
 <main>
   <div class="volta" id="volta" hidden><b>Bem-vindo de volta! 💛</b><span style="font-size:14px;font-weight:700">Quer usar os dados de quem já fez gibi?</span>
     <div class="row" id="voltaL" style="margin-top:8px"></div>
@@ -146,6 +160,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </details>
 
   <details class="sec" id="s2" open><summary>2. Escolha a história <span class="sv" id="sv1"></span></summary>
+    <div class="pacs" id="c-pac"><button type="button" class="pacb" data-k="pac" data-v="1" aria-pressed="true"><b>1 gibi</b><span class="pp">R$ 5,00</span><small>colorido + para colorir</small></button><button type="button" class="pacb" data-k="pac" data-v="3" aria-pressed="false"><i class="selo">⭐ MAIS VANTAGEM</i><b>3 gibis</b><span class="pp">R$ 9,90</span><small>sai R$ 3,30 cada · 3 histórias diferentes</small></button></div>
+    <p class="pacmsg" id="pacMsg" hidden></p>
     <div id="c-hist"></div>
     <div id="opcHist" class="opch" hidden><b class="opct" id="opcTit"></b>
     <div id="f-fut" hidden style="margin-top:12px">
@@ -689,24 +705,73 @@ function capaPrevia(){
   return capaSVG(st.hist,0,`<text x="300" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="120" fill="#fff" opacity=".35" stroke="#1d1b3a" stroke-opacity=".25" stroke-width="3" transform="rotate(-25 300 480)">PRÉVIA</text>`);
 }
 function abrirPrevia(){
-  if(!st.hist||!nomeOk2()||!compAtual()||!honraOk()){setTimeout(()=>conferir(),0);return}
+  if(histsSel().length<(st.pac===3?3:1)||!nomeOk2()||!compAtual()||!honraOk()){setTimeout(()=>conferir(),0);return}
   const d=document.createElement('div');d.className='pvov';
-  d.innerHTML=`<div class="pvbox">${capaPrevia()}<p>✨ Esta é só uma prévia da capa. No gibi completo vêm 12 páginas com a história, a família e a versão para colorir 🖍️</p><button type="button" class="cta">💳 Quero meu gibi por ${real(PRECO_AT())}</button><button type="button" class="fec">Voltar e ajustar</button></div>`;
+  const marca=`<text x="300" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="120" fill="#fff" opacity=".35" stroke="#1d1b3a" stroke-opacity=".25" stroke-width="3" transform="rotate(-25 300 480)">PRÉVIA</text>`;
+  if(st.pac===3)d.innerHTML=`<div class="pvbox"><div class="pv3">${st.lista.map(h=>capaSVG(h,0,marca)).join('')}</div><p>✨ Prévia das 3 capas. Cada gibi vem com 12 páginas da história, a família e a versão para colorir 🖍️</p><button type="button" class="cta">💳 Quero meus 3 gibis por ${real(PRECO_3)}</button><button type="button" class="fec">Voltar e ajustar</button></div>`;
+  else d.innerHTML=`<div class="pvbox">${capaPrevia()}<p>✨ Esta é só uma prévia da capa. No gibi completo vêm 12 páginas com a história, a família e a versão para colorir 🖍️</p><button type="button" class="cta">💳 Quero meu gibi por ${real(PRECO_1)}</button><button type="button" class="up">⭐ Leve 3 gibis por ${real(PRECO_3)}<small>só mais ${real(PRECO_3-PRECO_1)} · escolha mais 2 histórias</small></button><button type="button" class="fec">Voltar e ajustar</button></div>`;
   document.body.appendChild(d);
   d.querySelector('.fec').onclick=()=>d.remove();
   d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});
-  d.querySelector('.cta').onclick=()=>{d.remove();document.getElementById('pagar').click()};
+  const up=d.querySelector('.up');if(up)up.onclick=()=>{d.remove();setPac(3);const s2=$('s2');s2.open=true;draw();setTimeout(()=>{rolaPara($('c-pac'));toast('Ótimo! Escolha mais 2 histórias 👇',3500)},120)};
+  d.querySelector('.cta').onclick=()=>{d.remove();pagar()};
 }
 // FIM FUNÇÃO: capaPrevia
 document.getElementById('verPrev').addEventListener('click',abrirPrevia);
 document.getElementById('verPrev2').addEventListener('click',abrirPrevia);
-document.getElementById('opcOk').addEventListener('click',seguirHist);
+document.getElementById('opcOk').addEventListener('click',()=>st.pac===3?pacSeguir():seguirHist());
 // INÍCIO FUNÇÃO: rolaPara (rola até o elemento sem ficar escondido atrás do desenho fixo no topo)
 function rolaPara(el){
   const ajusta=()=>{const pv=document.querySelector('.prev'),r=pv?pv.getBoundingClientRect():null,topo=r&&getComputedStyle(pv).position==='sticky'?r.bottom:0;window.scrollTo(0,window.scrollY+el.getBoundingClientRect().top-topo-10)};
   ajusta();requestAnimationFrame(()=>{ajusta();setTimeout(ajusta,250)});
 }
 // FIM FUNÇÃO: rolaPara
+
+// INÍCIO FUNÇÃO: histsSel (as histórias escolhidas: 1, ou até 3 no pacote)
+const histsSel=()=>st.pac===3?st.lista.slice():(st.hist?[st.hist]:[]);
+const BEBE_H=['bebe','heroi','futebolbb','centralbb'];
+// FIM FUNÇÃO: histsSel
+
+// INÍCIO FUNÇÃO: toast (aviso rápido que some sozinho)
+let toastT=0;
+function toast(t,ms=2600){const e=$('toastH');e.innerHTML=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},ms)}
+// FIM FUNÇÃO: toast
+
+// INÍCIO FUNÇÃO: setPac (troca entre 1 gibi e o pacote de 3)
+function setPac(n){
+  if(n===st.pac)return;
+  st.pac=n;
+  if(n===3)st.lista=st.hist?[st.hist]:[];
+  else{st.hist=st.lista[0]||st.hist;st.lista=[]}
+  const a=$('avisoHist');if(a)a.remove();
+  $('opcHist').hidden=true;
+}
+// FIM FUNÇÃO: setPac
+
+// INÍCIO FUNÇÃO: escolheuPac (no pacote de 3: toca para escolher, toca de novo para tirar)
+function escolheuPac(b){
+  const v=b.dataset.v,L=st.lista;
+  if(L.includes(v)){
+    L.splice(L.indexOf(v),1);st.hist=L[L.length-1]||'';$('opcHist').hidden=true;
+    const a=$('avisoHist');if(a)a.remove();
+    draw();toast(`Tirou essa. Faltam ${3-L.length} ${3-L.length>1?'histórias':'história'}.`);return}
+  if(L.length>=3){toast('Você já escolheu as 3 histórias. Toque numa marcada para trocar.');return}
+  if(L.length&&BEBE_H.includes(v)!==BEBE_H.includes(L[0])){toast('No pacote, as 3 histórias precisam ser do mesmo tipo: todas de bebê ou todas de criança.',4000);return}
+  L.push(v);st.hist=v;draw();
+  opcVis();const o=$('opcHist');b.closest('.grp').after(o);
+  $('opcTit').textContent=`Falta só isto para "${tituloHist(v)}":`;
+  if(!o.hidden){setTimeout(()=>rolaPara(o),120);return}
+  pacSeguir();
+}
+// FIM FUNÇÃO: escolheuPac
+
+// INÍCIO FUNÇÃO: pacSeguir (com menos de 3, pede as que faltam; com 3, segue para a personalização)
+function pacSeguir(){
+  const n=st.lista.length;$('opcHist').hidden=true;
+  if(n<3){toast(`✔ ${n} de 3 escolhida${n>1?'s':''}! Escolha mais ${3-n} 👇`);return}
+  seguirHist();
+}
+// FIM FUNÇÃO: pacSeguir
 
 // INÍCIO FUNÇÃO: tituloHist (o nome da história escolhida)
 function tituloHist(k){for(const [,l] of HIST)for(const [v,t] of l)if(v===k)return t;return ''}
@@ -731,7 +796,7 @@ function seguirHist(){
   const s2=$('s2'),semNome=!String(st.nome||'').trim(),alvo=semNome?$('s1'):$('s3');
   s2.open=false;alvo.open=true;
   let a=$('avisoHist');if(!a){a=document.createElement('div');a.id='avisoHist';a.className='aviso'}
-  a.innerHTML=`✅ História escolhida: ${tituloHist(st.hist)}<small>${semNome?'Agora escreva o nome do herói 👇':'Agora deixe o herói com a cara da criança 👇'}</small><button type="button" id="trocaHist">🔄 Trocar história</button>`;
+  a.innerHTML=(st.pac===3?`✅ Suas 3 histórias: ${st.lista.map(tituloHist).join(' · ')}`:`✅ História escolhida: ${tituloHist(st.hist)}`)+`<small>${semNome?'Agora escreva o nome do herói 👇':'Agora deixe o herói com a cara da criança 👇'}</small><button type="button" id="trocaHist">🔄 Trocar história</button>`;
   alvo.querySelector('summary').after(a);
   $('trocaHist').onclick=()=>{a.remove();s2.open=true;const c=document.querySelector('#c-hist .hc[aria-pressed=true]')||s2;setTimeout(()=>{c.scrollIntoView({behavior:'smooth',block:'center',inline:'center'})},80)};
   setTimeout(()=>{rolaPara(a);if(semNome)$('nome').focus({preventScroll:true})},120);
@@ -770,14 +835,15 @@ const HNOME=Object.fromEntries(HIST.flatMap(([,l])=>l));
 // INÍCIO BLOCO: preço do gibi (promoção de lançamento encerrada em 22/12/2026; preço atual R$ 9,90)
 const PROMO_FIM=Date.parse('2026-12-22T00:00:00-03:00'),PRECO_CHEIO=9.90,PRECO_PROMO=2;
 const emPromo=()=>Date.now()<PROMO_FIM;
-const PRECO_AT=()=>emPromo()?PRECO_PROMO:PRECO_CHEIO;
+const PRECO_1=5.00,PRECO_3=9.90; // 1 gibi por R$ 5,00 · pacote com 3 gibis por R$ 9,90
+const PRECO_AT=()=>st.pac===3?PRECO_3:PRECO_1;
 const real=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
 const precoTxt=(p=PRECO_AT())=>(emPromo()?`<s>${real(PRECO_CHEIO)}</s> `:'')+real(p);
 // FIM BLOCO: preço do gibi
-const FMT=[['pdf','Livreto colorido + livreto para colorir',PRECO_AT()]];
+const FMT=[['pdf','Livreto colorido + livreto para colorir',PRECO_1]];
 const FREL=Object.entries(REL).map(([k,r])=>[k,r.t]);
 
-st={nome:'',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,hist:'',idade:'',corpo:'medio',altura:'medio',cadeira:0,aparelho:0,
+st={pac:1,lista:[],nome:'',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,hist:'',idade:'',corpo:'medio',altura:'medio',cadeira:0,aparelho:0,
   futBebe:0,timeNome:'',timeKit:'rubro',fam:[],pet:{tipo:'nenhum',nome:''},pet2:{tipo:'nenhum',nome:''},fmt:'pdf',resp:'',local:'',obs:''};
 let tried=false;
 
@@ -787,7 +853,8 @@ const nm=(list,v)=>(list.find(x=>String(x[0])===String(v))||['',''])[1];
 
 // INÍCIO FUNÇÃO: honraOk (Dia das Mães/dos Pais: a pessoa homenageada está na família?)
 const HOMENAGEM={maes:[['mae','vovo_f','tia'],'Mamãe, Vovó ou Tia'],pais:[['pai','vovo_m','tio'],'Papai, Vovô ou Tio']};
-const honraOk=()=>{const H=HOMENAGEM[st.hist];return !H||st.fam.some(M=>H[0].includes(M.rel))};
+const honraFalta=()=>histsSel().map(h=>HOMENAGEM[h]).find(H=>H&&!st.fam.some(M=>H[0].includes(M.rel)));
+const honraOk=()=>!honraFalta();
 // FIM FUNÇÃO: honraOk
 // INÍCIO FUNÇÃO: companhia (quem vai junto nas aventuras: o 1º adulto da família; nada é inventado)
 const COMP_OPC=[['mae','Mamãe'],['pai','Papai'],['vovo_f','Vovó'],['vovo_m','Vovô'],['tia','Tia'],['tio','Tio']];
@@ -917,8 +984,13 @@ function draw(){
   if(!$('c-hist').dataset.ok){ // monta os cards só uma vez (deslizar para o lado)
     let CI=0;$('c-hist').innerHTML='<p class="swipe">👉 Deslize para o lado para ver mais histórias</p>'+HIST.map(([c,l])=>`<div class="grp"><span class="gl">${c}</span><div class="car">${l.map(([k,t])=>`<button type="button" class="hc" data-k="hist" data-v="${k}" aria-pressed="false">${capaSVG(k,CI++).replace('<svg class="cvs"',`<svg class="cvs" data-capa="${k}" data-i="${CI-1}"`)}<b>${t}</b><span>${DESC[k]||''}</span></button>`).join('')}</div></div>`).join('')+'<p class="err" id="errHist" hidden>Escolha uma história.</p>';
     $('c-hist').dataset.ok=1}
-  document.querySelectorAll('#c-hist .hc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.hist));
-  $('errHist').hidden=!(tried&&!st.hist);
+  st.pac=+st.pac===3?3:1;if(!Array.isArray(st.lista))st.lista=[];
+  document.querySelectorAll('#c-pac .pacb').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.pac));
+  document.querySelectorAll('#c-hist .hc').forEach(b=>{const i=st.lista.indexOf(b.dataset.v);
+    if(st.pac===3){b.setAttribute('aria-pressed',i>=0);if(i>=0)b.dataset.n=i+1;else delete b.dataset.n}
+    else{b.setAttribute('aria-pressed',b.dataset.v===st.hist);delete b.dataset.n}});
+  $('pacMsg').hidden=st.pac!==3;$('pacMsg').innerHTML=st.lista.length<3?`👇 Escolha <b>3 histórias</b> para o pacote: <b>${st.lista.length} de 3</b>. Toque de novo numa marcada para tirar.`:'✅ As 3 histórias foram escolhidas! Toque numa marcada se quiser trocar.';
+  $('errHist').hidden=!(tried&&histsSel().length<(st.pac===3?3:1));
   atualizaCapas();$('pvCapa').hidden=!st.hist;if(st.hist)$('pvCapa').innerHTML=capaSVG(st.hist,0).replace(/^<svg[^>]*>|<\/svg>$/g,'');
   $('f-idade').hidden=isBaby();
   $('f-fut').hidden=!isTime();$('fut-bb').hidden=!isFut();
@@ -966,9 +1038,9 @@ function draw(){
   const n=nomeOk2();
   {const pv=$('pv'),gp=grupoPrev({...st,idade:isBaby()?3:(st.idade||5)},st.fam,look);if(pv.innerHTML!==gp.svg){const mudou=pv.innerHTML!=='';pv.setAttribute('viewBox',gp.vb);pv.innerHTML=gp.svg;if(mudou){pv.style.transform='scale(1.08)';setTimeout(()=>pv.style.transform='',220)}}}
   $('pvNome').textContent=n||'Seu herói';
-  $('pvInfo').textContent=st.hist?HNOME[st.hist]:'Escolha a história';
+  $('pvInfo').textContent=st.pac===3?(st.lista.length?`3 gibis: ${st.lista.length} de 3 histórias`:'Pacote: escolha 3 histórias'):(st.hist?HNOME[st.hist]:'Escolha a história');
   // resumos
-  $('sv1').textContent=st.hist?HNOME[st.hist]:'';
+  $('sv1').textContent=st.pac===3?`3 gibis · ${st.lista.length} de 3`:(st.hist?HNOME[st.hist]:'');
   $('sv2').textContent=[n,isBaby()?'bebê':(st.idade?st.idade+' anos':''),st.gen==='f'?'menina':'menino'].filter(Boolean).join(' · ');
   $('sv3').textContent=`${PELE_N[st.pele]} · ${nm(CAB,st.cabelo)} ${CCAB_N[st.ccab].toLowerCase()}${+st.oculos?' · óculos':''}`;
   $('sv4').textContent=`${nm(CORPO,st.corpo)} · ${nm(ALTURA,st.altura)}`;
@@ -976,12 +1048,14 @@ function draw(){
   $('sv6').textContent=[+st.cadeira?'cadeira de rodas':'',+st.aparelho?'aparelho auditivo':''].filter(Boolean).join(' · ')||'nenhuma';
   $('sv7').textContent=st.fam.length?st.fam.map(famTxt).join(', '):'ninguém';
   $('sv8').textContent=petsTxt();
+  FMT[0][2]=PRECO_AT();FMT[0][1]=st.pac===3?'3 gibis: 3 livretos coloridos + 3 para colorir':'Livreto colorido + livreto para colorir';
   const f=FMT.find(x=>x[0]===st.fmt);
   $('sv9').textContent=f?`${f[1]} · ${real(f[2])}${emPromo()?' (promoção de lançamento)':''}`:'';
   codigoPedido().then(c=>{CODIGO=c}); // deixa o código pronto antes de enviar
   document.querySelector('.go').classList.toggle('min',!tried&&!(st.hist&&nomeOk2()&&(isBaby()||st.idade)));
-  $('goInfo').innerHTML=f?`Total: ${precoTxt(f[2])} no Pix · 2 livretos (colorido + para colorir)`:'Escolha a história';
+  $('goInfo').innerHTML=f?`Total: ${real(f[2])} no Pix · ${st.pac===3?'3 gibis (3 coloridos + 3 para colorir)':'2 livretos (colorido + para colorir)'}`:'Escolha a história';
   $('promo').hidden=!emPromo();document.querySelectorAll('.prc').forEach(e=>e.innerHTML=precoTxt());document.querySelectorAll('.prcS').forEach(e=>e.textContent=real(PRECO_AT()));
+  $('pagar').innerHTML=`💳 Pagar <span class="prcS">${real(PRECO_AT())}</span> e baixar ${st.pac===3?'os 3 gibis':'o gibi'} agora`;
 }
 // FIM FUNÇÃO: draw
 
@@ -1074,12 +1148,13 @@ function famDraw(){
 // FIM FUNÇÃO: famDraw
 
 // valores padrão do pedido: o código só leva o que for diferente disto (fica mais curto)
-const DEF_PED={corFim:'trat',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,corpo:'medio',altura:'medio',cadeira:0,aparelho:0,futBebe:0,timeNome:'',timeKit:'rubro',faixa:'branca',capa:'vermelha',cTrab:'pai',profNome:'',profGen:'f',gmQuem:'mae',prof:'professor',bebeNome:'',bebeGen:'m'};
+const DEF_PED={corFim:'trat',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,corpo:'medio',altura:'medio',cadeira:0,aparelho:0,futBebe:0,timeNome:'',pac:1,h2:'',h3:'',timeKit:'rubro',faixa:'branca',capa:'vermelha',cTrab:'pai',profNome:'',profGen:'f',gmQuem:'mae',prof:'professor',bebeNome:'',bebeGen:'m'};
 let CODIGO='';
 // INÍCIO FUNÇÃO: codigoPedido (monta o código curto: só o que mudou, compactado)
 async function codigoPedido(){
-  const c={nome:st.nome,hist:st.hist,idade:st.idade};
-  Object.keys(DEF_PED).forEach(k=>{if(st[k]!==undefined&&String(st[k])!==String(DEF_PED[k]))c[k]=st[k]});
+  const c={nome:st.nome,hist:st.pac===3&&st.lista[0]?st.lista[0]:st.hist,idade:st.idade};
+  Object.keys(DEF_PED).forEach(k=>{if(!['pac','h2','h3'].includes(k)&&st[k]!==undefined&&String(st[k])!==String(DEF_PED[k]))c[k]=st[k]});
+  if(st.pac===3&&st.lista.length===3){c.pac=3;c.h2=st.lista[1];c.h3=st.lista[2]}
   if(st.fam.length)c.fam=st.fam.map(M=>{const o={rel:M.rel},B=famBase(M.rel);if(String(M.nome||'').trim())o.nome=M.nome.trim();AP.forEach(k=>{if(M[k]!==undefined&&String(M[k])!==String(B[k]))o[k]=M[k]});return o});
   {const pc=P=>{const o={tipo:P.tipo,nome:P.nome||''};if(P.tam&&P.tam!=='m')o.tam=P.tam;if(P.cor)o.cor=P.cor;return o};
    if(st.pet.tipo!=='nenhum'){c.pet=pc(st.pet);if(st.pet2.tipo!=='nenhum')c.pet2=pc(st.pet2)}}
@@ -1167,7 +1242,7 @@ function codigoUI(){
   $('codSair').onclick=()=>{$('ent').hidden=true};
   $('codOk').onclick=async()=>{
     try{const c=await lerCodigo($('codTxt').value);if(!c||!c.nome)throw 0;
-      $('ent').hidden=true;aplicarDados(c);memoGuardar();voltaUI();
+      $('ent').hidden=true;aplicarDados(c);if(+c.pac===3&&c.h2&&c.h3){st.pac=3;st.lista=[c.hist,c.h2,c.h3]}else{st.pac=1;st.lista=[]}draw();memoGuardar();voltaUI();
     }catch(e){$('codErr').textContent='Não reconheci esse código. Confira se copiou ele inteiro.'}};
   setTimeout(()=>$('codTxt').focus(),100);
 }
@@ -1177,7 +1252,7 @@ function codigoUI(){
 function mensagem(){
   const f=FMT.find(x=>x[0]===st.fmt),n=nomeOk2();
   const L=['📚 *PEDIDO GIBI LEGAL*','',
-    `*História:* ${HNOME[st.hist]}`,
+    st.pac===3?`*Pacote 3 gibis:* ${st.lista.map(h=>HNOME[h]).join(' · ')}`:`*História:* ${HNOME[st.hist]}`,
     `*Nome da criança:* ${n}`,
     isBaby()?'*Idade:* bebê':`*Idade:* ${st.idade} anos`,
     `*É:* ${st.gen==='f'?'menina':'menino'}`,
@@ -1210,13 +1285,13 @@ function mensagem(){
 function conferir(whats=false){
   tried=true;
   const falta=[],campos=[];
-  if(!st.hist){falta.push('a história');campos.push('c-hist')}
+  {const n=histsSel().length,q=st.pac===3?3:1;if(n<q){falta.push(st.pac===3?(n?`mais ${q-n} ${q-n>1?'histórias':'história'} do pacote`:'as 3 histórias do pacote'):'a história');campos.push('c-hist')}}
   if(!nomeOk2()){falta.push('o nome da criança');campos.push('nome')}
   if(!isBaby()&&!st.idade){falta.push('a idade');campos.push('idade')}
   if(!compAtual()){falta.push('quem vai junto nas aventuras');campos.push('c-comp')}
   else{ // Dia das Mães / dos Pais: a pessoa homenageada precisa estar na família (nada é inventado)
-    const H=HOMENAGEM[st.hist];
-    if(!honraOk()){falta.push(`quem será homenageado (escolha ${H[1]} em "Quem vai junto")`);campos.push('c-comp')}
+    const H=honraFalta();
+    if(H){falta.push(`quem será homenageado (escolha ${H[1]} em "Quem vai junto")`);campos.push('c-comp')}
   }
   if(whats&&!st.resp.trim()){falta.push('o seu nome');campos.push('resp')}
   draw();
@@ -1303,11 +1378,12 @@ async function entregar(ped,tentativa=0){
   try{
     ent('Pagamento confirmado! 🎉','Estamos desenhando o gibi de <b>'+esc(ped.nome||'')+'</b>…','',3);
     const motor=await abrirMotor(j.chave);
-    const r=await motor.gerar(ped.codigo,t=>{const m=t.match(/página (\d+) de (\d+)/);const col=/colorir/.test(t);if(m)ent('Pagamento confirmado! 🎉','Desenhando o gibi de <b>'+esc(ped.nome||'')+'</b>…<br><small>'+(col?'versão para colorir':'versão colorida')+'</small>','',Math.round(((col?+m[2]:0)+ +m[1])/(2*+m[2])*100))});
-    const u1=URL.createObjectURL(r.colorido),u2=URL.createObjectURL(r.colorir);
+    const r=await motor.gerar(ped.codigo,(t,i=0,n=1)=>{const m=t.match(/página (\d+) de (\d+)/);const col=/colorir/.test(t);if(m)ent('Pagamento confirmado! 🎉','Desenhando '+(n>1?`os 3 gibis de <b>${esc(ped.nome||'')}</b>… (gibi ${i+1} de ${n})`:'o gibi de <b>'+esc(ped.nome||'')+'</b>…')+'<br><small>'+(col?'versão para colorir':'versão colorida')+'</small>','',Math.round((i*2+(col?1:0)+ +m[1]/+m[2])/(2*n)*100))});
+    const IT=r.itens||[r];
     ped.feito=Date.now();localStorage.setItem('gibiPedido',JSON.stringify(ped));
-    ent('Seu gibi está pronto! 📚','Toque para baixar os 2 livretos e imprimir em casa:',
-      `<a class="dl" href="${u1}" download="Gibi-Legal-${r.arq}-colorido.pdf">⬇ Livreto colorido</a><a class="dl b" href="${u2}" download="Gibi-Legal-${r.arq}-para-colorir.pdf">⬇ Livreto para colorir</a><p style="font-size:13px;text-align:left;background:#fff8e1;border-radius:10px;padding:8px 10px">🖨️ <b>Como montar o livrinho:</b> imprima em <b>A4 deitado</b>, <b>frente e verso</b> (virando pela borda curta). Empilhe as folhas na ordem, <b>dobre ao meio</b> e grampeie na dobra. Pronto: um gibi tamanho A5! <br><small>Impressora sem frente e verso? Imprima as páginas 1, 3, 5…, vire o papel e imprima as 2, 4, 6…</small></p><p style="font-size:13px;margin-bottom:2px">🔑 <b>Código deste gibi</b> (guarde para pedir outro sem preencher tudo):</p><div class="meu" id="meuCod">${esc(ped.codigo)}</div><button id="copCod">Copiar código</button><p style="font-size:13px">Os arquivos ficam na pasta <b>Downloads</b>. Obrigado por comprar com a Turminha Legal! 💛</p><a class="dl b" href="https://www.instagram.com/turminhaelegal/" target="_blank" rel="noopener">📸 Siga @turminhaelegal no Instagram</a><button id="entSair">Fechar</button>`);
+    const links=IT.map(x=>{const u1=URL.createObjectURL(x.colorido),u2=URL.createObjectURL(x.colorir);return (IT.length>1?`<p style="margin:10px 0 2px;font-weight:900">📘 ${esc(x.titulo||'')}</p>`:'')+`<a class="dl" href="${u1}" download="Gibi-Legal-${x.arq}-colorido.pdf">⬇ Livreto colorido</a><a class="dl b" href="${u2}" download="Gibi-Legal-${x.arq}-para-colorir.pdf">⬇ Livreto para colorir</a>`}).join('');
+    ent(IT.length>1?'Seus 3 gibis estão prontos! 📚':'Seu gibi está pronto! 📚',IT.length>1?'Toque para baixar os 6 livretos (3 coloridos + 3 para colorir) e imprimir em casa:':'Toque para baixar os 2 livretos e imprimir em casa:',
+      links+`<p style="font-size:13px;text-align:left;background:#fff8e1;border-radius:10px;padding:8px 10px">🖨️ <b>Como montar o livrinho:</b> imprima em <b>A4 deitado</b>, <b>frente e verso</b> (virando pela borda curta). Empilhe as folhas na ordem, <b>dobre ao meio</b> e grampeie na dobra. Pronto: um gibi tamanho A5! <br><small>Impressora sem frente e verso? Imprima as páginas 1, 3, 5…, vire o papel e imprima as 2, 4, 6…</small></p><p style="font-size:13px;margin-bottom:2px">🔑 <b>Código deste gibi</b> (guarde para pedir outro sem preencher tudo):</p><div class="meu" id="meuCod">${esc(ped.codigo)}</div><button id="copCod">Copiar código</button><p style="font-size:13px">Os arquivos ficam na pasta <b>Downloads</b>. Obrigado por comprar com a Turminha Legal! 💛</p><a class="dl b" href="https://www.instagram.com/turminhaelegal/" target="_blank" rel="noopener">📸 Siga @turminhaelegal no Instagram</a><button id="entSair">Fechar</button>`);
     $('entSair').onclick=()=>{$('ent').hidden=true};
     $('copCod').onclick=async e=>{try{await navigator.clipboard.writeText(ped.codigo);e.target.textContent='Copiado! ✓'}catch(_){const r=document.createRange();r.selectNodeContents($('meuCod'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);e.target.textContent='Selecionado: copie'}};
   }catch(e){ent('Ops!','O pagamento foi confirmado, mas não consegui montar o gibi neste aparelho. Toque em <b>Copiar código</b>, depois em <b>Falar no Instagram</b>, e cole o código no direct. A gente envia os PDFs. 💛',`<button id="entCop">📋 Copiar código</button><a class="dl" href="https://ig.me/m/turminhaelegal" target="_blank" rel="noopener">Falar no Instagram</a>`);
@@ -1340,6 +1416,8 @@ document.querySelector('main').addEventListener('click',e=>{
   const d=e.target.closest('[data-mdel]');if(d){st.fam.splice(+d.dataset.mdel,1);famOpen=-1;draw();return}
   const b=e.target.closest('[data-k]');if(!b)return;
   const k=b.dataset.k,v=b.dataset.v;
+  if(k==='pac'){setPac(+v);draw();if(+v===3)toast(st.lista.length?`Ótimo! Escolha mais ${3-st.lista.length} histórias 👇`:'Escolha 3 histórias diferentes 👇');return}
+  if(k==='hist'&&st.pac===3&&!b.classList.contains('hc')){const i=st.lista.indexOf(st.hist);if(i>=0)st.lista[i]=v} // criança ↔ bebê no futebol e na Central
   if(k==='comp')setComp(v);
   else if(k==='pettipo'){if(st.pet.tipo!==v)st.pet.cor='';st.pet.tipo=v}
   else if(k==='pet2tipo'){if(st.pet2.tipo!==v)st.pet2.cor='';st.pet2.tipo=v}
@@ -1351,7 +1429,7 @@ document.querySelector('main').addEventListener('click',e=>{
   // menino com o desenho ainda no padrão de menina: já troca para cabelo curto e camiseta (e volta, se mudar de ideia)
   if(k==='gen'){genManual=true;trocaGen(v);document.getElementById('genAuto').hidden=true}
   draw();
-  if(k==='hist'&&b.classList.contains('hc')){escolheuHist(b);return}
+  if(k==='hist'&&b.classList.contains('hc')){if(st.pac===3)escolheuPac(b);else escolheuHist(b);return}
   const el=document.querySelector(`[data-k="${k}"][data-v="${v}"]`);if(el)el.focus();
 });
 document.querySelector('main').addEventListener('input',e=>{
@@ -1386,7 +1464,7 @@ document.getElementById('apagaDados').addEventListener('click',()=>{
   $('apSim').onclick=()=>{try{localStorage.removeItem(MEMO)}catch(e){}voltaUI();ent('Pronto!','Os dados foram apagados deste celular.','<button onclick="this.closest(\'.ent\').hidden=true">Ok</button>')};
 });
 voltaUI();
-document.getElementById('pagar').addEventListener('click',pagar);
+document.getElementById('pagar').addEventListener('click',()=>{if(document.querySelector('.pvov'))return;abrirPrevia()}); // o botão verde de baixo também mostra a capa antes de pagar
 entregaAoAbrir();
 // INÍCIO FUNÇÃO: pixCopiar (mostra e copia a chave Pix)
 document.getElementById('pixKey').textContent=PIX;
