@@ -38,6 +38,18 @@ main{max-width:620px;margin:0 auto;padding:16px 14px 120px}
 .gl{display:block;font-size:12px;font-weight:800;color:var(--soft);margin:2px 0 4px}
 .grp{margin-bottom:8px}
 .pacs{display:flex;gap:10px;margin:2px 0 12px}
+.prods{display:flex;gap:10px;margin:0 0 12px}
+.prodb{flex:1;position:relative;font:inherit;font-weight:900;font-size:19px;text-align:center;background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 6px 10px;cursor:pointer;color:var(--ink)}
+.prodb small{display:block;font-size:12px;font-weight:700;color:var(--soft);margin-top:2px;line-height:1.25}
+.prodb .selo{position:absolute;top:-11px;right:10px;background:#E63946;color:#fff;font-style:normal;font-weight:900;font-size:11px;padding:2px 8px;border-radius:999px}
+.prodb[aria-pressed=true]{border-color:var(--b);box-shadow:0 0 0 4px #bcd3ff;background:#eef4ff}
+.ktemas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ktb{font:inherit;font-weight:800;font-size:14px;background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;color:var(--ink)}
+.ktb span{display:block;font-size:28px}
+.ktb[aria-pressed=true]{border-color:var(--b);box-shadow:0 0 0 4px #bcd3ff;background:#eef4ff}
+.kinc{margin:6px 0 14px;padding:10px 12px;border-radius:12px;background:#fff8e1;border:2px dashed #e0b000;font-size:14px;font-weight:700;line-height:1.5}
+.sec input[type=date],.sec input[type=time]{font:inherit;font-size:17px;padding:10px;border:2.5px solid var(--line);border-radius:12px;width:100%;background:#fff}
+.pvk{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;align-items:start}.pvk svg{width:100%;height:auto;border:2px solid var(--line);border-radius:8px;background:#fff}
 .pacb{flex:1;position:relative;font:inherit;text-align:center;background:#fff;border:3px solid var(--line);border-radius:14px;padding:12px 6px 10px;cursor:pointer;color:var(--ink)}
 .pacb b{display:block;font-size:18px}.pacb .pp{display:block;font-size:22px;font-weight:900;color:#1a8f4a;margin:2px 0}
 .pacb small{display:block;font-size:12px;font-weight:700;color:var(--soft);line-height:1.25}
@@ -152,12 +164,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="row" id="voltaL" style="margin-top:8px"></div>
     <button type="button" class="lk" id="apagaDados">Apagar meus dados deste celular</button></div>
   <div class="cod"><button type="button" id="temCod">🔑 Já tenho um código</button></div>
+  <div class="prods" id="c-prod"><button type="button" class="prodb" data-k="prod" data-v="gibi" aria-pressed="true">📚 Gibis<small>1 por R$ 5,00 · 3 por R$ 9,90</small></button><button type="button" class="prodb" data-k="prod" data-v="kit" aria-pressed="false"><i class="selo">NOVO</i>🎉 Kit Festa<small>convite, painel, topo de bolo e mais · R$ 24,90</small></button></div>
   <div class="prev" aria-live="polite"><svg id="pvCapa" class="pvc" viewBox="0 0 600 848" aria-hidden="true" hidden></svg><svg id="pv" viewBox="-95 -370 190 376" aria-hidden="true"></svg><div><b id="pvNome">Seu herói</b><small id="pvInfo"></small></div></div>
 
   <details class="sec" id="s1" open><summary>1. O herói do gibi <span class="sv" id="sv2"></span></summary>
     <div class="f"><span class="lb">Menino ou menina?</span><div class="row" id="c-gen"></div><p class="note" id="genAuto" hidden></p></div><div class="f"><label class="lb" for="nome">Qual o nome do herói? ✨</label><input id="nome" type="text" maxlength="18" autocomplete="off" placeholder="Ex.: Ana"><p class="note">Digite e veja o nome aparecer em todas as capas aqui embaixo 👇</p></div>
     <div class="f" id="f-idade"><label class="lb" for="idade">Idade (2 a 10 anos)</label><input id="idade" type="number" min="2" max="10" inputmode="numeric" placeholder="Ex.: 5"></div>
     </details>
+
+  <details class="sec" id="sk" open hidden><summary>2. A festa <span class="sv" id="svk"></span></summary>
+    <div class="f"><span class="lb">Tema da festa</span><div id="c-ktema" class="ktemas"></div></div>
+    <div class="f" id="kCapaF" hidden><span class="lb">Cor da capa do super-herói</span><div id="c-kcapa"></div></div>
+    <div class="f" id="kTimeF" hidden><span class="lb">Uniforme do time (sem escudo)</span><div id="c-kkit"></div></div>
+    <div class="f"><label class="lb" for="kIdade">Vai fazer quantos anos?</label><input id="kIdade" type="number" min="1" max="15" inputmode="numeric" placeholder="Ex.: 6"></div>
+    <div class="f"><label class="lb" for="kData">Dia da festa</label><input id="kData" type="date"></div>
+    <div class="f"><label class="lb" for="kHora">Horário</label><input id="kHora" type="time"></div>
+    <div class="f"><label class="lb" for="kLocal">Local</label><input id="kLocal" maxlength="60" placeholder="Ex.: Rua das Flores, 123 – Salão de festas"></div>
+    <p class="note">Ainda não sabe o dia, o horário ou o local? Pode deixar em branco: o convite sai com linhas para escrever à mão.</p>
+    <div class="f"><span class="lb">Formato do painel</span><div id="c-kpainel"></div><p class="note">O painel vem em PDF no tamanho real, pronto para levar à gráfica. A impressão é feita e paga na gráfica.</p></div>
+    <div class="kinc">🎁 <b>O que vem no Kit Festa:</b><br>📲 Convite em imagem para o WhatsApp · 🖨️ PDF para imprimir em casa: 2 convites, topo de bolo, 12 toppers de docinho, 8 tags de lembrancinha, bandeirinhas com o nome e a estampa da camiseta para papel transfer · 🖼️ Painel em tamanho real para a gráfica · 👕 Estampa da camiseta com fundo transparente · 📚 De bônus: o gibi "O Aniversário", colorido e para colorir</div>
+  </details>
 
   <details class="sec" id="s2" open><summary>2. Escolha a história <span class="sv" id="sv1"></span></summary>
     <div class="pacs" id="c-pac"><button type="button" class="pacb" data-k="pac" data-v="1" aria-pressed="true"><b>1 gibi</b><span class="pp">R$ 5,00</span><small>colorido + para colorir</small></button><button type="button" class="pacb" data-k="pac" data-v="3" aria-pressed="false"><i class="selo">⭐ MAIS VANTAGEM</i><b>3 gibis</b><span class="pp">R$ 9,90</span><small>sai R$ 3,30 cada · 3 histórias diferentes</small></button></div>
@@ -706,10 +732,11 @@ function capaPrevia(){
   return capaSVG(st.hist,0,`<text x="300" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="120" fill="#fff" opacity=".35" stroke="#1d1b3a" stroke-opacity=".25" stroke-width="3" transform="rotate(-25 300 480)">PRÉVIA</text>`);
 }
 function abrirPrevia(){
-  if(histsSel().length<(st.pac===3?3:1)||!nomeOk2()||!compAtual()||!honraOk()){setTimeout(()=>conferir(),0);return}
+  if((st.prod!=='kit'&&histsSel().length<(st.pac===3?3:1))||!nomeOk2()||!compAtual()||!honraOk()){setTimeout(()=>conferir(),0);return}
   const d=document.createElement('div');d.className='pvov';
   const marca=`<text x="300" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="120" fill="#fff" opacity=".35" stroke="#1d1b3a" stroke-opacity=".25" stroke-width="3" transform="rotate(-25 300 480)">PRÉVIA</text>`;
-  if(st.pac===3)d.innerHTML=`<div class="pvbox"><div class="pv3">${st.lista.map(h=>capaSVG(h,0,marca)).join('')}</div><p>✨ Prévia das 3 capas. Cada gibi vem com 12 páginas da história, a família e a versão para colorir 🖍️</p><button type="button" class="cta">💳 Quero meus 3 gibis por ${real(PRECO_3)}</button><button type="button" class="fec">Voltar e ajustar</button></div>`;
+  if(st.prod==='kit'){carregaKitBg();d.innerHTML=`<div class="pvbox"><div class="pvk">${kitPrevias()}</div><p>🎉 Prévia do convite e do painel. No kit vêm também o topo de bolo, os toppers, as tags, as bandeirinhas, a estampa da camiseta e o gibi "O Aniversário" de bônus.</p><button type="button" class="cta">💳 Quero o Kit Festa por ${real(PRECO_KIT)}</button><button type="button" class="fec">Voltar e ajustar</button></div>`}
+  else if(st.pac===3)d.innerHTML=`<div class="pvbox"><div class="pv3">${st.lista.map(h=>capaSVG(h,0,marca)).join('')}</div><p>✨ Prévia das 3 capas. Cada gibi vem com 12 páginas da história, a família e a versão para colorir 🖍️</p><button type="button" class="cta">💳 Quero meus 3 gibis por ${real(PRECO_3)}</button><button type="button" class="fec">Voltar e ajustar</button></div>`;
   else d.innerHTML=`<div class="pvbox">${capaPrevia()}<p>✨ Esta é só uma prévia da capa. No gibi completo vêm 12 páginas com a história, a família e a versão para colorir 🖍️</p><button type="button" class="cta">💳 Quero meu gibi por ${real(PRECO_1)}</button><button type="button" class="up">⭐ Leve 3 gibis por ${real(PRECO_3)}<small>só mais ${real(PRECO_3-PRECO_1)} · escolha mais 2 histórias</small></button><button type="button" class="fec">Voltar e ajustar</button></div>`;
   document.body.appendChild(d);
   d.querySelector('.fec').onclick=()=>d.remove();
@@ -727,6 +754,49 @@ function rolaPara(el){
   ajusta();requestAnimationFrame(()=>{ajusta();setTimeout(ajusta,250)});
 }
 // FIM FUNÇÃO: rolaPara
+
+// INÍCIO FUNÇÃO: Kit Festa no formulário (temas, fundos da prévia e desenho da criança no tema)
+const KTEMAS=[['super','🦸','Super-Herói'],['dino','🦖','Dinossauros'],['mar','🐠','Fundo do Mar'],['futebol','⚽','Futebol'],['circo','🎪','Circo'],['espaco','🚀','Espaço']];
+const KCORES={super:'#E63946',dino:'#2a9d8f',mar:'#1d6bff',futebol:'#2bb24c',circo:'#E63946',espaco:'#E63946'};
+let KITBG=null,kitBgPedido=false;
+function carregaKitBg(){if(KITBG||kitBgPedido)return;kitBgPedido=true;fetch('kit-fundos.json').then(r=>r.json()).then(j=>{KITBG=j;const o=document.querySelector('.pvov .pvk');if(o)o.innerHTML=kitPrevias()}).catch(()=>{kitBgPedido=false})}
+function kitHeroiF(x,y,s){
+  const t=st.kTema;let o={up:true},L={...st};
+  if(t==='super'){const C={vermelha:['#E63946','#1d3fb0'],azul:['#1d3fb0','#E63946'],verde:['#2bb24c','#1d3fb0'],amarela:['#ffd23f','#1d3fb0'],roxa:['#9b5de5','#ffd23f'],rosa:['#ff5fa2','#1d3fb0']}[st.capa]||['#E63946','#1d3fb0'];
+    o={...o,cape:C[0],pants:C[1],hmask:C[1],letraC:C[1],letra:String(st.nome||'S').trim().charAt(0).toUpperCase()||'S'};L={...L,roupa:'camiseta',shirt:C[1],shorts:C[1]}}
+  if(t==='futebol'){const T=KITS[st.timeKit]||KITS.rubro;L={...L,roupa:'camiseta',shirt:T.p,shorts:T.sh}}
+  if(t==='mar')L=banhoDe(L);
+  return kid(x,y,s,o,L);
+}
+function kitIdade(){return Math.max(1,Math.min(15,parseInt(st.kIdade)||((parseInt(st.idade)||5)+1)))}
+const kitNome=()=>String(st.nome||'').trim()||'Seu filho';
+// prévia do convite: fundo pronto + nome, idade, criança e dados por cima
+function kitPrevConvite(){
+  const N=kitNome(),ida=kitIdade(),c=KCORES[st.kTema]||'#E63946',bg=KITBG&&KITBG[st.kTema+'@conv'];
+  const fs=Math.min(190,Math.floor(1500/Math.max(3,N.length)));
+  const d=String(st.kData||''),dt=/^\d{4}-\d{2}-\d{2}$/.test(d)?d.split('-').reverse().join('/'):d;
+  const lin=(y,r,v)=>`<text x="140" y="${y}" class="ttl" font-size="54">${r}</text>`+(v?`<text x="400" y="${y}" font-family="system-ui,sans-serif" font-weight="700" font-size="50" fill="#1d1b3a">${esc(v)}</text>`:`<path d="M400,${y+6} H950" stroke="#1d1b3a" stroke-width="4" stroke-dasharray="14 10"/>`);
+  return `<svg class="cvs" viewBox="0 0 1080 1920">${bg?`<image href="${bg}" width="1080" height="1920" preserveAspectRatio="none"/>`:`<rect width="1080" height="1920" fill="#dfe6ee"/>`}
+   <g transform="rotate(-3 540 230)"><rect x="70" y="80" width="940" height="330" rx="30" fill="#FFD23F" stroke="#1d1b3a" stroke-width="10"/><text x="540" y="170" text-anchor="middle" class="ttl" font-size="62">Venha para a festa de</text><text x="540" y="${190+fs*.85}" text-anchor="middle" class="bang" font-size="${fs}">${esc(N)}</text></g>
+   <g transform="translate(860,560) rotate(10)"><circle r="120" fill="${c}" stroke="#1d1b3a" stroke-width="10"/><text y="40" text-anchor="middle" class="bang" font-size="140" style="fill:#fff">${ida}</text></g>
+   ${kitHeroiF(470,1330,3.3)}
+   <rect x="90" y="1320" width="900" height="420" rx="34" fill="#fff" stroke="#1d1b3a" stroke-width="8"/>${lin(1420,'Dia:',dt)}${lin(1510,'Hora:',st.kHora)}${lin(1600,'Local:',String(st.kLocal||'').slice(0,28))}
+   <text x="540" y="1700" text-anchor="middle" class="ttl" font-size="56" style="fill:${c}">Te espero!</text>
+   <text x="540" y="1000" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="150" fill="#fff" opacity=".4" transform="rotate(-25 540 960)">PRÉVIA</text></svg>`;
+}
+// prévia do painel: fundo pronto (bexigas, faixa, estouro) + criança, nome em arco e idade
+function kitPrevPainel(){
+  const N=kitNome().toUpperCase(),ida=kitIdade(),red=st.kPainel!=='ret',W=1560,H=red?1560:1060,cx=780,topo=red?260:150,c=KCORES[st.kTema]||'#E63946',bg=KITBG&&KITBG[st.kTema+'@'+(red?'red':'ret')];
+  const fs=Math.min(red?250:220,Math.floor((red?2900:2600)/Math.max(3,N.length))),ax=red?1230:1330,ay=red?1130:780,ar=red?175:150;
+  const arc=`M${cx-560},${topo+250} Q${cx},${topo-90} ${cx+560},${topo+250}`;
+  return `<svg class="cvs" viewBox="0 0 ${W} ${H}"><defs><path id="kArc" d="${arc}"/><clipPath id="kpc"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#kpc)">${bg?`<image href="${bg}" width="${W}" height="${H}" preserveAspectRatio="none"/>`:`<rect width="${W}" height="${H}" fill="#dfe6ee"/>`}
+   <g transform="translate(${cx},${red?1420:1000}) scale(${red?2.9:2.05})">${kitHeroiF(0,0,1)}</g>
+   ${[['#1d1b3a','#1d1b3a',.16,14],['#fff','#fff',.16,0],[c,'#1d1b3a',.05,0]].map(([f,k,sw,dd])=>`<text class="bang" font-size="${fs}" style="fill:${f};stroke:${k};stroke-width:${fs*sw};letter-spacing:4px" transform="translate(${dd*.7},${dd})"><textPath href="#kArc" startOffset="50%" text-anchor="middle">${esc(N)}</textPath></text>`).join('')}
+   <g transform="translate(${ax},${ay}) rotate(10)"><text y="${ar*.36}" text-anchor="middle" class="bang" font-size="${ida>9?ar*1.05:ar*1.3}" style="fill:#fff;stroke:#1d1b3a;stroke-width:10">${ida}</text></g>
+   <text x="${cx}" y="${H/2}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="220" fill="#fff" opacity=".35" transform="rotate(-20 ${cx} ${H/2})">PRÉVIA</text></g></svg>`;
+}
+function kitPrevias(){return `<div>${kitPrevConvite()}<p style="font-size:12px;font-weight:800;margin:4px 0 0;text-align:center">Convite</p></div><div>${kitPrevPainel()}<p style="font-size:12px;font-weight:800;margin:4px 0 0;text-align:center">Painel ${st.kPainel!=='ret'?'redondo 1,50 m':'1,50 × 1,00 m'}</p></div>`}
+// FIM FUNÇÃO: Kit Festa no formulário
 
 // INÍCIO FUNÇÃO: histsSel (as histórias escolhidas: 1, ou até 3 no pacote)
 const histsSel=()=>st.pac===3?st.lista.slice():(st.hist?[st.hist]:[]);
@@ -784,6 +854,7 @@ function opcVis(){const o=$('opcHist');o.hidden=![...o.querySelectorAll(':scope>
 
 // INÍCIO FUNÇÃO: escolheuHist (tocou numa história: as perguntas dela aparecem logo abaixo; sem perguntas, segue para a personalização)
 function escolheuHist(b){
+  if(b.dataset.v==='aniver')setTimeout(()=>toast('🎉 Vai ter festa? O <b>Kit Festa</b> (convite, painel, topo de bolo…) já vem com este gibi! Toque em 🎉 Kit Festa lá em cima.',5500),900);
   opcVis();const o=$('opcHist');
   b.closest('.grp').after(o);
   $('opcTit').textContent=`Falta só isto para "${tituloHist(st.hist)}":`;
@@ -837,14 +908,15 @@ const HNOME=Object.fromEntries(HIST.flatMap(([,l])=>l));
 const PROMO_FIM=Date.parse('2026-12-22T00:00:00-03:00'),PRECO_CHEIO=9.90,PRECO_PROMO=2;
 const emPromo=()=>Date.now()<PROMO_FIM;
 const PRECO_1=5.00,PRECO_3=9.90; // 1 gibi por R$ 5,00 · pacote com 3 gibis por R$ 9,90
-const PRECO_AT=()=>st.pac===3?PRECO_3:PRECO_1;
+const PRECO_KIT=24.90; // Kit Festa
+const PRECO_AT=()=>st.prod==='kit'?PRECO_KIT:st.pac===3?PRECO_3:PRECO_1;
 const real=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
 const precoTxt=(p=PRECO_AT())=>(emPromo()?`<s>${real(PRECO_CHEIO)}</s> `:'')+real(p);
 // FIM BLOCO: preço do gibi
 const FMT=[['pdf','Livreto colorido + livreto para colorir',PRECO_1]];
 const FREL=Object.entries(REL).map(([k,r])=>[k,r.t]);
 
-st={pac:1,lista:[],nome:'',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,hist:'',idade:'',corpo:'medio',altura:'medio',cadeira:0,aparelho:0,
+st={prod:'gibi',kTema:'super',kIdade:'',kData:'',kHora:'',kLocal:'',kPainel:'red',pac:1,lista:[],nome:'',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,hist:'',idade:'',corpo:'medio',altura:'medio',cadeira:0,aparelho:0,
   futBebe:0,timeNome:'',timeKit:'rubro',fam:[],pet:{tipo:'nenhum',nome:''},pet2:{tipo:'nenhum',nome:''},fmt:'pdf',resp:'',local:'',obs:''};
 let tried=false;
 
@@ -855,7 +927,7 @@ const nm=(list,v)=>(list.find(x=>String(x[0])===String(v))||['',''])[1];
 // INÍCIO FUNÇÃO: honraOk (Dia das Mães/dos Pais: a pessoa homenageada está na família?)
 const HOMENAGEM={maes:[['mae','vovo_f','tia'],'Mamãe, Vovó ou Tia'],pais:[['pai','vovo_m','tio'],'Papai, Vovô ou Tio']};
 const honraFalta=()=>histsSel().map(h=>HOMENAGEM[h]).find(H=>H&&!st.fam.some(M=>H[0].includes(M.rel)));
-const honraOk=()=>!honraFalta();
+const honraOk=()=>st.prod==='kit'||!honraFalta();
 // FIM FUNÇÃO: honraOk
 // INÍCIO FUNÇÃO: companhia (quem vai junto nas aventuras: o 1º adulto da família; nada é inventado)
 const COMP_OPC=[['mae','Mamãe'],['pai','Papai'],['vovo_f','Vovó'],['vovo_m','Vovô'],['tia','Tia'],['tio','Tio']];
@@ -988,6 +1060,16 @@ function draw(){
     let CI=0;$('c-hist').innerHTML='<p class="swipe">👉 Deslize para o lado para ver mais histórias</p>'+HIST.map(([c,l])=>`<div class="grp"><span class="gl">${c}</span><div class="car">${l.map(([k,t])=>`<button type="button" class="hc" data-k="hist" data-v="${k}" aria-pressed="false">${capaSVG(k,CI++).replace('<svg class="cvs"',`<svg class="cvs" data-capa="${k}" data-i="${CI-1}"`)}<b>${t}</b><span>${DESC[k]||''}</span></button>`).join('')}</div></div>`).join('')+'<p class="err" id="errHist" hidden>Escolha uma história.</p>';
     $('c-hist').dataset.ok=1}
   st.pac=+st.pac===3?3:1;if(!Array.isArray(st.lista))st.lista=[];
+  if(st.prod!=='kit')st.prod='gibi';const KIT=st.prod==='kit';
+  document.querySelectorAll('#c-prod .prodb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.prod));
+  $('s2').hidden=KIT;$('sk').hidden=!KIT;
+  if(KIT){if(!KTEMAS.some(x=>x[0]===st.kTema))st.kTema='super';
+    $('c-ktema').innerHTML=KTEMAS.map(([v,e,t])=>`<button type="button" class="ktb" data-k="kTema" data-v="${v}" aria-pressed="${st.kTema===v}"><span>${e}</span>${t}</button>`).join('');
+    $('kCapaF').hidden=st.kTema!=='super';$('c-kcapa').innerHTML=chAll('capa',[['vermelha','Vermelha'],['azul','Azul'],['verde','Verde'],['amarela','Amarela'],['roxa','Roxa'],['rosa','Rosa']],st.capa);
+    $('kTimeF').hidden=st.kTema!=='futebol';$('c-kkit').innerHTML=chAll('timeKit',Object.entries(KITS).map(([k,v])=>[k,v.n]),st.timeKit);
+    if(st.kPainel!=='ret')st.kPainel='red';$('c-kpainel').innerHTML=chAll('kPainel',[['red','⭕ Redondo 1,50 m'],['ret','▭ Retangular 1,50 × 1,00 m']],st.kPainel);
+    $('kIdade').placeholder='Ex.: '+((parseInt(st.idade)||5)+1);
+    $('svk').textContent=(KTEMAS.find(x=>x[0]===st.kTema)||[])[2]||'';}
   document.querySelectorAll('#c-pac .pacb').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.pac));
   document.querySelectorAll('#c-hist .hc').forEach(b=>{const i=st.lista.indexOf(b.dataset.v);
     if(st.pac===3){b.setAttribute('aria-pressed',i>=0);if(i>=0)b.dataset.n=i+1;else delete b.dataset.n}
@@ -1043,7 +1125,7 @@ function draw(){
   const n=nomeOk2();
   {const pv=$('pv'),gp=grupoPrev({...st,idade:isBaby()?3:(st.idade||5)},st.fam,look);if(pv.innerHTML!==gp.svg){const mudou=pv.innerHTML!=='';pv.setAttribute('viewBox',gp.vb);pv.innerHTML=gp.svg;if(mudou){pv.style.transform='scale(1.08)';setTimeout(()=>pv.style.transform='',220)}}}
   $('pvNome').textContent=n||'Seu herói';
-  $('pvInfo').textContent=st.pac===3?(st.lista.length?`3 gibis: ${st.lista.length} de 3 histórias`:'Pacote: escolha 3 histórias'):(st.hist?HNOME[st.hist]:'Escolha a história');
+  $('pvInfo').textContent=st.prod==='kit'?`Kit Festa · ${(KTEMAS.find(x=>x[0]===st.kTema)||[])[2]||''}`:st.pac===3?(st.lista.length?`3 gibis: ${st.lista.length} de 3 histórias`:'Pacote: escolha 3 histórias'):(st.hist?HNOME[st.hist]:'Escolha a história');
   // resumos
   $('sv1').textContent=st.pac===3?`3 gibis · ${st.lista.length} de 3`:(st.hist?HNOME[st.hist]:'');
   $('sv2').textContent=[n,isBaby()?'bebê':(st.idade?st.idade+' anos':''),st.gen==='f'?'menina':'menino'].filter(Boolean).join(' · ');
@@ -1058,9 +1140,9 @@ function draw(){
   $('sv9').textContent=f?`${f[1]} · ${real(f[2])}${emPromo()?' (promoção de lançamento)':''}`:'';
   codigoPedido().then(c=>{CODIGO=c}); // deixa o código pronto antes de enviar
   document.querySelector('.go').classList.toggle('min',!tried&&!(st.hist&&nomeOk2()&&(isBaby()||st.idade)));
-  $('goInfo').innerHTML=f?`Total: ${real(f[2])} no Pix · ${st.pac===3?'3 gibis (3 coloridos + 3 para colorir)':'2 livretos (colorido + para colorir)'}`:'Escolha a história';
+  $('goInfo').innerHTML=f?`Total: ${real(f[2])} no Pix · ${st.prod==='kit'?'Kit Festa completo + gibi de bônus':st.pac===3?'3 gibis (3 coloridos + 3 para colorir)':'2 livretos (colorido + para colorir)'}`:'Escolha a história';
   $('promo').hidden=!emPromo();document.querySelectorAll('.prc').forEach(e=>e.innerHTML=precoTxt());document.querySelectorAll('.prcS').forEach(e=>e.textContent=real(PRECO_AT()));
-  $('pagar').innerHTML=`💳 Pagar <span class="prcS">${real(PRECO_AT())}</span> e baixar ${st.pac===3?'os 3 gibis':'o gibi'} agora`;
+  $('pagar').innerHTML=`💳 Pagar <span class="prcS">${real(PRECO_AT())}</span> e baixar ${st.prod==='kit'?'o kit':st.pac===3?'os 3 gibis':'o gibi'} agora`;
 }
 // FIM FUNÇÃO: draw
 
@@ -1153,13 +1235,14 @@ function famDraw(){
 // FIM FUNÇÃO: famDraw
 
 // valores padrão do pedido: o código só leva o que for diferente disto (fica mais curto)
-const DEF_PED={corFim:'trat',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,corpo:'medio',altura:'medio',cadeira:0,aparelho:0,futBebe:0,timeNome:'',pac:1,h2:'',h3:'',poder:'voar',timeKit:'rubro',faixa:'branca',capa:'vermelha',cTrab:'pai',profNome:'',profGen:'f',gmQuem:'mae',prof:'professor',bebeNome:'',bebeGen:'m'};
+const DEF_PED={corFim:'trat',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,corpo:'medio',altura:'medio',cadeira:0,aparelho:0,futBebe:0,timeNome:'',pac:1,h2:'',h3:'',poder:'voar',kit:0,kTema:'super',kIdade:'',kData:'',kHora:'',kLocal:'',kPainel:'red',timeKit:'rubro',faixa:'branca',capa:'vermelha',cTrab:'pai',profNome:'',profGen:'f',gmQuem:'mae',prof:'professor',bebeNome:'',bebeGen:'m'};
 let CODIGO='';
 // INÍCIO FUNÇÃO: codigoPedido (monta o código curto: só o que mudou, compactado)
 async function codigoPedido(){
   const c={nome:st.nome,hist:st.pac===3&&st.lista[0]?st.lista[0]:st.hist,idade:st.idade};
-  Object.keys(DEF_PED).forEach(k=>{if(!['pac','h2','h3'].includes(k)&&st[k]!==undefined&&String(st[k])!==String(DEF_PED[k]))c[k]=st[k]});
-  if(st.pac===3&&st.lista.length===3){c.pac=3;c.h2=st.lista[1];c.h3=st.lista[2]}
+  Object.keys(DEF_PED).forEach(k=>{if(!['pac','h2','h3','kit','kTema','kIdade','kData','kHora','kLocal','kPainel'].includes(k)&&st[k]!==undefined&&String(st[k])!==String(DEF_PED[k]))c[k]=st[k]});
+  if(st.pac===3&&st.lista.length===3&&st.prod!=='kit'){c.pac=3;c.h2=st.lista[1];c.h3=st.lista[2]}
+  if(st.prod==='kit'){c.kit=1;c.hist='aniver';['kTema','kIdade','kData','kHora','kLocal','kPainel'].forEach(k=>{if(st[k])c[k]=st[k]})}
   if(st.fam.length)c.fam=st.fam.map(M=>{const o={rel:M.rel},B=famBase(M.rel);if(String(M.nome||'').trim())o.nome=M.nome.trim();AP.forEach(k=>{if(M[k]!==undefined&&String(M[k])!==String(B[k]))o[k]=M[k]});return o});
   {const pc=P=>{const o={tipo:P.tipo,nome:P.nome||''};if(P.tam&&P.tam!=='m')o.tam=P.tam;if(P.cor)o.cor=P.cor;return o};
    if(st.pet.tipo!=='nenhum'){c.pet=pc(st.pet);if(st.pet2.tipo!=='nenhum')c.pet2=pc(st.pet2)}}
@@ -1247,7 +1330,7 @@ function codigoUI(){
   $('codSair').onclick=()=>{$('ent').hidden=true};
   $('codOk').onclick=async()=>{
     try{const c=await lerCodigo($('codTxt').value);if(!c||!c.nome)throw 0;
-      $('ent').hidden=true;aplicarDados(c);if(+c.pac===3&&c.h2&&c.h3){st.pac=3;st.lista=[c.hist,c.h2,c.h3]}else{st.pac=1;st.lista=[]}draw();memoGuardar();voltaUI();
+      $('ent').hidden=true;aplicarDados(c);if(+c.pac===3&&c.h2&&c.h3){st.pac=3;st.lista=[c.hist,c.h2,c.h3]}else{st.pac=1;st.lista=[]}st.prod=+c.kit===1?'kit':'gibi';draw();memoGuardar();voltaUI();
     }catch(e){$('codErr').textContent='Não reconheci esse código. Confira se copiou ele inteiro.'}};
   setTimeout(()=>$('codTxt').focus(),100);
 }
@@ -1290,7 +1373,7 @@ function mensagem(){
 function conferir(whats=false){
   tried=true;
   const falta=[],campos=[];
-  {const n=histsSel().length,q=st.pac===3?3:1;if(n<q){falta.push(st.pac===3?(n?`mais ${q-n} ${q-n>1?'histórias':'história'} do pacote`:'as 3 histórias do pacote'):'a história');campos.push('c-hist')}}
+  if(st.prod!=='kit'){const n=histsSel().length,q=st.pac===3?3:1;if(n<q){falta.push(st.pac===3?(n?`mais ${q-n} ${q-n>1?'histórias':'história'} do pacote`:'as 3 histórias do pacote'):'a história');campos.push('c-hist')}}
   if(!nomeOk2()){falta.push('o nome da criança');campos.push('nome')}
   if(!isBaby()&&!st.idade){falta.push('a idade');campos.push('idade')}
   if(!compAtual()){falta.push('quem vai junto nas aventuras');campos.push('c-comp')}
@@ -1383,7 +1466,15 @@ async function entregar(ped,tentativa=0){
   try{
     ent('Pagamento confirmado! 🎉','Estamos desenhando o gibi de <b>'+esc(ped.nome||'')+'</b>…','',3);
     const motor=await abrirMotor(j.chave);
-    const r=await motor.gerar(ped.codigo,(t,i=0,n=1)=>{const m=t.match(/página (\d+) de (\d+)/);const col=/colorir/.test(t);if(m)ent('Pagamento confirmado! 🎉','Desenhando '+(n>1?`os 3 gibis de <b>${esc(ped.nome||'')}</b>… (gibi ${i+1} de ${n})`:'o gibi de <b>'+esc(ped.nome||'')+'</b>…')+'<br><small>'+(col?'versão para colorir':'versão colorida')+'</small>','',Math.round((i*2+(col?1:0)+ +m[1]/+m[2])/(2*n)*100))});
+    // progresso do Kit Festa: convite, folhas, painel, camiseta e o gibi de bônus
+    const kitP=t=>{if(!/Kit para imprimir|Painel para|convite|camiseta|bônus/i.test(t))return false;const m=t.match(/(\d+) de (\d+)/);
+      const fase=/convite/i.test(t)?[0,4]:/Kit para/.test(t)?[4,30]:/Painel/.test(t)?[34,40]:/camiseta/i.test(t)?[74,4]:[78,20];
+      ent('Pagamento confirmado! 🎉','Montando o Kit Festa de <b>'+esc(ped.nome||'')+'</b>…<br><small>'+esc(t.replace(/^Gibi de bônus: /,'Gibi de bônus · '))+'</small>','',Math.round(fase[0]+(m?(+m[1]/+m[2]):0.5)*fase[1]));return true};
+    const r=await motor.gerar(ped.codigo,(t,i=0,n=1)=>{if(kitP(t))return;const m=t.match(/página (\d+) de (\d+)/);const col=/colorir/.test(t);if(m)ent('Pagamento confirmado! 🎉','Desenhando '+(n>1?`os 3 gibis de <b>${esc(ped.nome||'')}</b>… (gibi ${i+1} de ${n})`:'o gibi de <b>'+esc(ped.nome||'')+'</b>…')+'<br><small>'+(col?'versão para colorir':'versão colorida')+'</small>','',Math.round((i*2+(col?1:0)+ +m[1]/+m[2])/(2*n)*100))});
+    if(r.kit){ped.feito=Date.now();localStorage.setItem('gibiPedido',JSON.stringify(ped));
+      const lk=r.arquivos.map(f=>`<a class="dl${/painel|camiseta/i.test(f.nome)?' b':''}" href="${URL.createObjectURL(f.blob)}" download="${esc(f.nome)}">⬇ ${esc(f.rot)}</a>`).join('');
+      ent('Seu Kit Festa está pronto! 🎉','Toque em cada item para baixar:',lk+`<p style="font-size:13px;text-align:left;background:#fff8e1;border-radius:10px;padding:8px 10px">🖼️ <b>Painel:</b> leve o PDF numa gráfica e peça impressão em <b>lona</b> (retangular) ou <b>tecido sublimado</b> (redondo), no tamanho do arquivo. A linha tracejada mostra onde cortar.<br>👕 <b>Camiseta:</b> para fazer em casa, use a última folha do PDF (espelhada) em papel transfer para tecido claro. Na gráfica, entregue a imagem PNG.<br>🖨️ <b>Kit para imprimir:</b> papel A4, de preferência mais grosso (180 g) para o topo de bolo e os toppers.</p><button id="entSair">Fechar</button>`);
+      $('entSair').onclick=()=>{$('ent').hidden=true};return}
     const IT=r.itens||[r];
     ped.feito=Date.now();localStorage.setItem('gibiPedido',JSON.stringify(ped));
     const links=IT.map(x=>{const u1=URL.createObjectURL(x.colorido),u2=URL.createObjectURL(x.colorir);return (IT.length>1?`<p style="margin:10px 0 2px;font-weight:900">📘 ${esc(x.titulo||'')}</p>`:'')+`<a class="dl" href="${u1}" download="Gibi-Legal-${x.arq}-colorido.pdf">⬇ Livreto colorido</a><a class="dl b" href="${u2}" download="Gibi-Legal-${x.arq}-para-colorir.pdf">⬇ Livreto para colorir</a>`}).join('');
@@ -1421,6 +1512,7 @@ document.querySelector('main').addEventListener('click',e=>{
   const d=e.target.closest('[data-mdel]');if(d){st.fam.splice(+d.dataset.mdel,1);famOpen=-1;draw();return}
   const b=e.target.closest('[data-k]');if(!b)return;
   const k=b.dataset.k,v=b.dataset.v;
+  if(k==='prod'){st.prod=v;draw();if(v==='kit'){carregaKitBg();setTimeout(()=>rolaPara($('sk')),80)}return}
   if(k==='pac'){setPac(+v);draw();if(+v===3)toast(st.lista.length?`Ótimo! Escolha mais ${3-st.lista.length} histórias 👇`:'Escolha 3 histórias diferentes 👇');return}
   if(k==='hist'&&st.pac===3&&!b.classList.contains('hc')){const i=st.lista.indexOf(st.hist);if(i>=0)st.lista[i]=v} // criança ↔ bebê no futebol e na Central
   if(k==='comp')setComp(v);
@@ -1450,6 +1542,7 @@ document.querySelector('main').addEventListener('input',e=>{
   if(t.id==='petNome')st.pet.nome=t.value;
   if(t.id==='petNome2')st.pet2.nome=t.value;
   if(t.id==='timeNome')st.timeNome=t.value;
+  if(['kIdade','kData','kHora','kLocal'].includes(t.id))st[t.id]=t.value;
   if(t.id==='profNome')st.profNome=t.value;
   if(t.id==='bebeNome')st.bebeNome=t.value;
   if(['resp','local','obs'].includes(t.id))st[t.id]=t.value;
