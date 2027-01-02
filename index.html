@@ -124,6 +124,7 @@ details.opt{scroll-margin-top:190px}.catb{display:flex;gap:8px;overflow-x:auto;p
 .ent .dl.ok{background:#d9f7df}
 .ent .dlFalta{font-size:14px;margin:4px 0}
 .ent .dlFalta.tudoOk{background:#d9f7df;border-radius:10px;padding:8px}
+.ent .dlAviso .dl{margin:10px 0 2px}
 .ent .dlAviso{font-size:14px;text-align:left;background:#ffe3e3;border:2px solid #E63946;border-radius:10px;padding:8px 10px}
 .ent button{font:inherit;font-weight:800;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;margin:4px}
 .car{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
@@ -1854,6 +1855,23 @@ async function abrirMotor(chave){
 }
 // FIM FUNÇÃO: abrirMotor
 
+// INÍCIO FUNÇÃO: navDoApp e pedNaUrl (navegador de dentro do Instagram/Facebook/TikTok não salva arquivos:
+// o pedido vai no endereço da página, para a mãe abrir no Chrome/Safari e baixar lá)
+const UA_=navigator.userAgent||'';
+const navDoApp=()=>/; wv\)|Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Kwai|GSA\//i.test(UA_);
+const pedCod=ped=>btoa(unescape(encodeURIComponent(JSON.stringify({codigo:ped.codigo,nonce:ped.nonce,nome:ped.nome,t:ped.t})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const pedDe=c=>{try{const b=c.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}catch(e){return null}};
+function abrirForaHtml(ped){
+  const q='?ped='+pedCod(ped),url=location.origin+location.pathname+q;
+  try{history.replaceState(null,'',location.pathname+q)}catch(e){}
+  const andr=/Android/i.test(UA_);
+  const bt=andr?`<a class="dl tudo" href="intent://${location.host}${location.pathname}${q}#Intent;scheme=https;end">🌐 Abrir no navegador e baixar</a>`
+              :`<button type="button" class="dl tudo" id="copLink">📋 Copiar o link para abrir no Safari</button>`;
+  return `<div class="dlAviso"><b>⚠️ Você está no navegador de dentro do app (Instagram, Facebook…), que não salva arquivos.</b><br>${andr?'Toque no botão verde para abrir no navegador do celular. O gibi aparece pronto para baixar lá.':'Toque em <b>…</b> no canto da tela e escolha <b>Abrir no navegador</b>. Ou copie o link abaixo e cole no Safari.'}${bt}</div>`;
+}
+function abrirForaLigar(){const b=document.getElementById('copLink');if(b)b.onclick=async()=>{const u=location.href;try{await navigator.clipboard.writeText(u);b.textContent='✅ Link copiado! Cole no Safari'}catch(_){prompt('Copie o link e cole no Safari:',u)}}}
+// FIM FUNÇÃO: navDoApp e pedNaUrl
+
 // INÍCIO FUNÇÃO: entregar (confere o pagamento e gera os 2 PDFs no aparelho do cliente)
 async function entregar(ped,tentativa=0){
   ent('Conferindo o pagamento…','Só um instante.');
@@ -1875,14 +1893,13 @@ async function entregar(ped,tentativa=0){
     const r=await motor.gerar(ped.codigo,(t,i=0,n=1)=>{if(kitP(t))return;const m=t.match(/página (\d+) de (\d+)/);const col=/colorir/.test(t);if(m)ent('Pagamento confirmado! 🎉','Desenhando '+(n>1?`os 3 gibis de <b>${esc(ped.nome||'')}</b>… (gibi ${i+1} de ${n})`:'o gibi de <b>'+esc(ped.nome||'')+'</b>…')+'<br><small>'+(col?'versão para colorir':'versão colorida')+'</small>','',Math.round((i*2+(col?1:0)+ +m[1]/+m[2])/(2*n)*100))});
     if(r.kit){ped.feito=Date.now();localStorage.setItem('gibiPedido',JSON.stringify(ped));
       const lk=r.arquivos.map(f=>`<a class="dl${/painel|camiseta/i.test(f.nome)?' b':''}" href="${URL.createObjectURL(f.blob)}" download="${esc(f.nome)}">⬇ ${esc(f.rot)}</a>`).join('');
-      ent('Seu Kit Festa está pronto! 🎉','Toque em cada item para baixar:',lk+`<p style="font-size:13px;text-align:left;background:#fff8e1;border-radius:10px;padding:8px 10px">🖼️ <b>Painel:</b> leve o PDF numa gráfica e peça impressão em <b>lona</b> (retangular) ou <b>tecido sublimado</b> (redondo), no tamanho do arquivo. A linha tracejada mostra onde cortar.<br>👕 <b>Camiseta:</b> para fazer em casa, use a última folha do PDF (espelhada) em papel transfer para tecido claro. Na gráfica, entregue a imagem PNG.<br>🖨️ <b>Kit para imprimir:</b> papel A4, de preferência mais grosso (180 g) para o topo de bolo e os toppers.</p><button id="entSair">Fechar</button>`);
-      $('entSair').onclick=()=>{$('ent').hidden=true};return}
+      ent('Seu Kit Festa está pronto! 🎉','Toque em cada item para baixar:',(navDoApp()?abrirForaHtml(ped):'')+lk+`<p style="font-size:13px;text-align:left;background:#fff8e1;border-radius:10px;padding:8px 10px">🖼️ <b>Painel:</b> leve o PDF numa gráfica e peça impressão em <b>lona</b> (retangular) ou <b>tecido sublimado</b> (redondo), no tamanho do arquivo. A linha tracejada mostra onde cortar.<br>👕 <b>Camiseta:</b> para fazer em casa, use a última folha do PDF (espelhada) em papel transfer para tecido claro. Na gráfica, entregue a imagem PNG.<br>🖨️ <b>Kit para imprimir:</b> papel A4, de preferência mais grosso (180 g) para o topo de bolo e os toppers.</p><button id="entSair">Fechar</button>`);
+      abrirForaLigar();$('entSair').onclick=()=>{$('ent').hidden=true};return}
     const IT=r.itens||[r];
     ped.feito=Date.now();localStorage.setItem('gibiPedido',JSON.stringify(ped));
     // INÍCIO BLOCO: botões de download (um botão que baixa tudo + um por livreto, marcando o que já foi baixado)
     const ARQS=IT.flatMap(x=>[{b:x.colorido,n:`Gibi-Legal-${x.arq}-colorido.pdf`,r:'Livreto colorido',t:x.titulo},{b:x.colorir,n:`Gibi-Legal-${x.arq}-para-colorir.pdf`,r:'Livreto para colorir',t:x.titulo}]);
-    const inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\//i.test(navigator.userAgent||'');
-    const links=(inApp?`<p class="dlAviso">⚠️ Você está no navegador do Instagram, que às vezes não salva arquivos. Se o download não funcionar, toque em <b>⋮</b> (ou <b>…</b>) no canto da tela e escolha <b>Abrir no navegador</b>.</p>`:'')
+    const links=(navDoApp()?abrirForaHtml(ped):'')
       +`<button type="button" class="dl tudo" id="dlTudo">⬇ Baixar os ${ARQS.length} livretos de uma vez</button><p id="dlFalta" class="dlFalta">Ou baixe um por um:</p>`
       +IT.map((x,k)=>(IT.length>1?`<p style="margin:10px 0 2px;font-weight:900">📘 ${esc(x.titulo||'')}</p>`:'')+[0,1].map(j=>{const A=ARQS[k*2+j];return `<a class="dl" data-i="${k*2+j}" href="${URL.createObjectURL(A.b)}" download="${esc(A.n)}">⬇ ${A.r}</a>`}).join('')).join('');
     ent(IT.length>1?'Seus 3 gibis estão prontos! 📚':'Seu gibi está pronto! 📚',IT.length>1?'Toque para baixar os 6 livretos (3 coloridos + 3 para colorir) e imprimir em casa:':'Toque para baixar os 2 livretos e imprimir em casa:',
@@ -1893,6 +1910,7 @@ async function entregar(ped,tentativa=0){
     $('dlTudo').onclick=async()=>{const fs=ARQS.map(A=>new File([A.b],A.n,{type:'application/pdf'}));
       try{if(navigator.canShare&&navigator.canShare({files:fs})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:fs,title:'Gibi Legal de '+(ped.nome||'')});ARQS.forEach((A,i)=>marca(i));$('dlFalta').innerHTML='✅ <b>Pronto!</b> Os livretos foram para onde você escolheu (Arquivos, Drive ou WhatsApp). Se não apareceram, use os botões abaixo.';return}}catch(e){if(e&&e.name==='AbortError')return}
       const L=[...document.querySelectorAll('#ent a.dl[data-i]')];for(const a of L){a.click();await new Promise(r=>setTimeout(r,900))}};
+    abrirForaLigar();
     // FIM BLOCO: botões de download
     $('entSair').onclick=()=>{$('ent').hidden=true};
     $('copCod').onclick=async e=>{try{await navigator.clipboard.writeText(ped.codigo);e.target.textContent='Copiado! ✓'}catch(_){const r=document.createRange();r.selectNodeContents($('meuCod'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);e.target.textContent='Selecionado: copie'}};
@@ -1905,6 +1923,7 @@ async function entregar(ped,tentativa=0){
 function entregaAoAbrir(){
   let ped=null;try{ped=JSON.parse(localStorage.getItem('gibiPedido')||'null')}catch(e){}
   const q=new URLSearchParams(location.search);
+  if(q.get('ped')&&/^https:/.test(SERVIDOR)){const P=pedDe(q.get('ped'));if(P&&P.codigo&&P.nonce){try{localStorage.setItem('gibiPedido',JSON.stringify(P))}catch(e){}if(!navDoApp())history.replaceState(null,'',location.pathname);entregar(P);return}}
   if(!ped||!/^https:/.test(SERVIDOR))return;
   if(q.get('pago')==='0'){ent('O pagamento não foi concluído','Você pode tentar de novo quando quiser.','<button onclick="this.closest(\'.ent\').hidden=true">Ok</button>');return}
   if(q.get('pago')==='1'||(!ped.feito&&Date.now()-ped.t<86400000)){history.replaceState(null,'',location.pathname);entregar(ped);return}
