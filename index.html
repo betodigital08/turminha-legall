@@ -409,7 +409,9 @@ function rostoCapa(o,L){
     h+=nvForma(`M-112,0 C-118,-84 -62,-140 0,-140 C62,-140 118,-84 112,0 C104,-30 70,-70 0,-72 C-70,-70 -104,-30 -112,0Z`,hc,{w:7,sa:.3,sh:`M40,-150 C100,-120 120,-60 112,0 L160,0 L160,-160Z`,extra:[[-80,-90],[-40,-116],[4,-124],[48,-112],[84,-82],[-96,-44],[96,-40],[-20,-96],[28,-96]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${nvSombra(hc,.3)}" stroke-width="4"/>`).join('')});
   }
   else if(c==='raspado')h+=`<path d="M-110,-20 C-116,-96 -62,-140 0,-140 C62,-140 116,-96 110,-20 C98,-56 64,-80 0,-82 C-64,-80 -98,-56 -110,-20Z" fill="${hc}" opacity=".75"/>`;
-  else if(c==='careca')for(const sx of[-1,1])h+=nvForma(`M${sx*112},30 C${sx*122},-20 ${sx*110},-52 ${sx*92},-66 C${sx*96},-36 ${sx*92},0 ${sx*84},24Z`,hc,{w:6,sa:.3});
+  else if(c==='careca')for(const sx of[-1,1]){const X=v=>sx*v; // careca: tufos cacheados em volta das orelhas (fofinhos, como nuvem)
+    h+=nvForma(`M${X(98)},-64 C${X(112)},-80 ${X(138)},-72 ${X(138)},-52 C${X(154)},-46 ${X(156)},-22 ${X(142)},-12 C${X(158)},0 ${X(154)},26 ${X(136)},30 C${X(134)},48 ${X(110)},52 ${X(100)},40 C${X(108)},10 ${X(108)},-34 ${X(98)},-64Z`,hc,{w:6,sa:.3});
+    h+=nvFina(`M${X(126)},-50 C${X(134)},-44 ${X(134)},-34 ${X(128)},-28 M${X(130)},2 C${X(138)},8 ${X(138)},18 ${X(132)},24`,3,nvMix(hc,'#ffffff',.35))}
   if(AD&&fem)h+=(['longo','chanel','trancas'].includes(c)?'':brinco(-1))+(c==='chanel'?'':brinco(1));
   return `<g transform="scale(.375)">${h}</g>`;
 }
@@ -1346,14 +1348,19 @@ function trocaGen(v){
 // FIM FUNÇÃO: trocaGen
 
 // INÍCIO FUNÇÃO: capaTitulo (a faixa amarela do título, igual à do gibi, com o nome da criança)
+function nvCapaTit(N,top,bottom){
+  const NU=N.toUpperCase(),fz=Math.min(top?118:128,Math.floor(1700/Math.max(3,NU.length)));
+  const b=bottom?(bottom[0]==='+'?bottom.slice(1):bottom).toUpperCase():'',bIs3=!!bottom&&bottom[0]==='+';
+  let y=22,t='';
+  if(top){const f=Math.min(56,Math.floor(1050/Math.max(1,top.length)));y+=f;t+=nvTitulo(top.toUpperCase(),280,y,f,'nvTitVm',480);y+=6}
+  y+=Math.round(fz*.9);t+=nvTitulo(NU,280,y,fz,'nvTitAm',490);
+  if(b){const f=Math.min(bIs3?66:50,Math.floor(1050/Math.max(1,b.length)));y+=f+8;t+=nvTitulo(b,280,y,f,'nvTitVm',490)}
+  return `<g transform="rotate(-3 280 ${Math.round(y/2)})">`+t;
+}
+
 function capaTitulo(k,gn,N){
   const [top,bottom]=(CAPA_TIT[k]||{})[gn]||['',''];
-  if(NOVO){const fz=Math.min(top?92:104,Math.floor(1200/Math.max(3,N.length)));let t=`<g transform="translate(20,20)"><g transform="rotate(-4 280 120)">`;
-    if(top)t+=nvTitulo(top.toUpperCase(),280,92,Math.min(50,Math.floor(900/Math.max(1,top.length))),'nvTitVm',480)+nvTitulo(N.toUpperCase(),280,Math.min(200,110+fz*.9),fz,'nvTitAm',490);
-    if(top&&bottom&&bottom[0]==='+')t+=nvTitulo(bottom.slice(1).toUpperCase(),280,Math.min(200,110+fz*.9)+62,Math.min(56,Math.floor(900/Math.max(1,bottom.length))),'nvTitVm',480);
-    else if(top);
-    else t+=nvTitulo(N.toUpperCase(),280,46+fz,fz,'nvTitAm',490)+nvTitulo(bottom.toUpperCase(),280,Math.min(210,82+fz),Math.min(44,Math.floor(900/Math.max(1,bottom.length))),'nvTitVm',490);
-    return t+'</g></g>';}
+  if(NOVO)return `<g transform="translate(20,20)">`+nvCapaTit(N,top,bottom)+'</g></g>';
   const fs=Math.min(top?70:84,Math.floor(1050/Math.max(3,N.length)));
   let t=`<g transform="translate(20,20)"><g transform="rotate(-3 280 115)"><rect x="30" y="38" width="500" height="160" rx="14" fill="#FFD23F" stroke="#1d1b3a" stroke-width="5"/>`;
   if(top)t+=`<text x="280" y="88" text-anchor="middle" class="ttl" font-size="40">${esc(top)}</text><text x="280" y="${Math.min(180,98+fs*.95)}" text-anchor="middle" class="bang" font-size="${fs}"${N.length*fs*.56>470?' textLength="470" lengthAdjust="spacingAndGlyphs"':''}>${esc(N)}</text>`;
