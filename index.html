@@ -120,6 +120,11 @@ details.opt{scroll-margin-top:190px}.catb{display:flex;gap:8px;overflow-x:auto;p
 .ent .bar i{display:block;height:100%;width:0;background:#25D366;transition:width .3s}
 .ent .dl{display:block;margin:10px 0;padding:14px;border-radius:14px;border:3px solid var(--line);background:var(--y);color:var(--ink);font-weight:900;font-size:18px;text-decoration:none}
 .ent .dl.b{background:#fff}
+.ent .dl.tudo{width:100%;background:#2bb24c;color:#fff;font-size:19px;cursor:pointer;font-family:inherit}
+.ent .dl.ok{background:#d9f7df}
+.ent .dlFalta{font-size:14px;margin:4px 0}
+.ent .dlFalta.tudoOk{background:#d9f7df;border-radius:10px;padding:8px}
+.ent .dlAviso{font-size:14px;text-align:left;background:#ffe3e3;border:2px solid #E63946;border-radius:10px;padding:8px 10px}
 .ent button{font:inherit;font-weight:800;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;margin:4px}
 .car{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .hc{flex:none;width:150px;scroll-snap-align:start;font:inherit;text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:6px;cursor:pointer;color:var(--ink)}
@@ -1874,9 +1879,21 @@ async function entregar(ped,tentativa=0){
       $('entSair').onclick=()=>{$('ent').hidden=true};return}
     const IT=r.itens||[r];
     ped.feito=Date.now();localStorage.setItem('gibiPedido',JSON.stringify(ped));
-    const links=IT.map(x=>{const u1=URL.createObjectURL(x.colorido),u2=URL.createObjectURL(x.colorir);return (IT.length>1?`<p style="margin:10px 0 2px;font-weight:900">📘 ${esc(x.titulo||'')}</p>`:'')+`<a class="dl" href="${u1}" download="Gibi-Legal-${x.arq}-colorido.pdf">⬇ Livreto colorido</a><a class="dl b" href="${u2}" download="Gibi-Legal-${x.arq}-para-colorir.pdf">⬇ Livreto para colorir</a>`}).join('');
+    // INÍCIO BLOCO: botões de download (um botão que baixa tudo + um por livreto, marcando o que já foi baixado)
+    const ARQS=IT.flatMap(x=>[{b:x.colorido,n:`Gibi-Legal-${x.arq}-colorido.pdf`,r:'Livreto colorido',t:x.titulo},{b:x.colorir,n:`Gibi-Legal-${x.arq}-para-colorir.pdf`,r:'Livreto para colorir',t:x.titulo}]);
+    const inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\//i.test(navigator.userAgent||'');
+    const links=(inApp?`<p class="dlAviso">⚠️ Você está no navegador do Instagram, que às vezes não salva arquivos. Se o download não funcionar, toque em <b>⋮</b> (ou <b>…</b>) no canto da tela e escolha <b>Abrir no navegador</b>.</p>`:'')
+      +`<button type="button" class="dl tudo" id="dlTudo">⬇ Baixar os ${ARQS.length} livretos de uma vez</button><p id="dlFalta" class="dlFalta">Ou baixe um por um:</p>`
+      +IT.map((x,k)=>(IT.length>1?`<p style="margin:10px 0 2px;font-weight:900">📘 ${esc(x.titulo||'')}</p>`:'')+[0,1].map(j=>{const A=ARQS[k*2+j];return `<a class="dl" data-i="${k*2+j}" href="${URL.createObjectURL(A.b)}" download="${esc(A.n)}">⬇ ${A.r}</a>`}).join('')).join('');
     ent(IT.length>1?'Seus 3 gibis estão prontos! 📚':'Seu gibi está pronto! 📚',IT.length>1?'Toque para baixar os 6 livretos (3 coloridos + 3 para colorir) e imprimir em casa:':'Toque para baixar os 2 livretos e imprimir em casa:',
       links+`<p style="font-size:13px;text-align:left;background:#fff8e1;border-radius:10px;padding:8px 10px">🖨️ <b>Como montar o livrinho:</b> imprima em <b>A4 deitado</b>, <b>frente e verso</b> (virando pela borda curta). Empilhe as folhas na ordem, <b>dobre ao meio</b> e grampeie na dobra. Pronto: um gibi tamanho A5! <br><small>Impressora sem frente e verso? Imprima as páginas 1, 3, 5…, vire o papel e imprima as 2, 4, 6…</small></p><p style="font-size:13px;margin-bottom:2px">🔑 <b>Código deste gibi</b> (guarde para pedir outro sem preencher tudo):</p><div class="meu" id="meuCod">${esc(ped.codigo)}</div><button id="copCod">Copiar código</button><p style="font-size:13px">Os arquivos ficam na pasta <b>Downloads</b>. Obrigado por comprar com a Turminha Legal! 💛</p><a class="dl b" href="https://www.instagram.com/turminhaelegal/" target="_blank" rel="noopener">📸 Siga @turminhaelegal no Instagram</a><button id="entSair">Fechar</button>`);
+    const feito=new Set(),marca=i=>{feito.add(+i);const el=document.querySelector(`#ent a.dl[data-i="${i}"]`);if(el){el.classList.add('ok');el.textContent='✅ '+ARQS[i].r+' baixado'}
+      const falta=ARQS.map((A,i)=>i).filter(i=>!feito.has(i));$('dlFalta').innerHTML=falta.length?(falta.length>2?`Falta baixar <b>${falta.length} livretos</b> 👇`:`Falta baixar: <b>${falta.map(i=>ARQS[i].r+(IT.length>1?' ('+esc(ARQS[i].t||'')+')':'')).join(' e ')}</b> 👇`):'✅ <b>Todos os livretos foram baixados!</b> Estão na pasta Downloads do aparelho.';$('dlFalta').classList.toggle('tudoOk',!falta.length)};
+    document.querySelectorAll('#ent a.dl[data-i]').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>marca(a.dataset.i),300)));
+    $('dlTudo').onclick=async()=>{const fs=ARQS.map(A=>new File([A.b],A.n,{type:'application/pdf'}));
+      try{if(navigator.canShare&&navigator.canShare({files:fs})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:fs,title:'Gibi Legal de '+(ped.nome||'')});ARQS.forEach((A,i)=>marca(i));$('dlFalta').innerHTML='✅ <b>Pronto!</b> Os livretos foram para onde você escolheu (Arquivos, Drive ou WhatsApp). Se não apareceram, use os botões abaixo.';return}}catch(e){if(e&&e.name==='AbortError')return}
+      const L=[...document.querySelectorAll('#ent a.dl[data-i]')];for(const a of L){a.click();await new Promise(r=>setTimeout(r,900))}};
+    // FIM BLOCO: botões de download
     $('entSair').onclick=()=>{$('ent').hidden=true};
     $('copCod').onclick=async e=>{try{await navigator.clipboard.writeText(ped.codigo);e.target.textContent='Copiado! ✓'}catch(_){const r=document.createRange();r.selectNodeContents($('meuCod'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);e.target.textContent='Selecionado: copie'}};
   }catch(e){ent('Ops!','O pagamento foi confirmado, mas não consegui montar o gibi neste aparelho. Toque em <b>Copiar código</b>, depois em <b>Falar no Instagram</b>, e cole o código no direct. A gente envia os PDFs. 💛',`<button id="entCop">📋 Copiar código</button><a class="dl" href="https://ig.me/m/turminhaelegal" target="_blank" rel="noopener">Falar no Instagram</a>`);
