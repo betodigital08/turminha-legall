@@ -112,7 +112,8 @@ details.opt{scroll-margin-top:190px}.catb{display:flex;gap:8px;overflow-x:auto;p
 .go small{display:block;text-align:center;font-weight:700;color:var(--soft);margin-top:4px}
 .err{color:var(--r);font-weight:800}
 .go .alt{background:#fff;color:var(--ink);font-size:14px;padding:8px;margin-top:6px;border-width:2px}
-.ent{position:fixed;inset:0;background:rgba(29,27,58,.75);display:grid;place-items:center;z-index:50;padding:14px}
+.ent{position:fixed;inset:0;background:rgba(29,27,58,.75);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ent .cx{margin:auto 0}/* tela grande: centraliza; tela pequena: rola */
 .ent[hidden]{display:none}
 .ent .cx{background:#fff;border:4px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:20px;text-align:center;box-shadow:6px 6px 0 var(--line)}
 .ent h2{margin:0 0 8px;font-size:24px}
@@ -179,7 +180,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   <details class="sec" id="s1" open><summary>1. Quem é o herói? <span class="sv" id="sv2"></span></summary>
     <div class="f"><span class="lb">Menino ou menina?</span><div class="row" id="c-gen"></div><p class="note" id="genAuto" hidden></p></div><div class="f"><label class="lb" for="nome">Qual o nome do herói? ✨</label><input id="nome" type="text" maxlength="18" autocomplete="off" placeholder="Ex.: Ana"><p class="note">Digite e veja o nome aparecer em todas as capas aqui embaixo 👇</p></div>
-    <div class="f" id="f-idade"><label class="lb" for="idade">Idade (2 a 10 anos)</label><input id="idade" type="number" min="2" max="10" inputmode="numeric" placeholder="Ex.: 5"></div>
+    <div class="f" id="f-idade"><label class="lb" for="idade">Idade (2 a 12 anos)</label><input id="idade" type="number" min="2" max="12" inputmode="numeric" placeholder="Ex.: 5"></div>
     </details>
   <details class="sec" id="s3" open><summary>Rosto e cabelo <span class="sv" id="sv3"></span></summary>
     <div class="f"><span class="lb">Cor da pele</span><div id="c-pele"></div></div>
@@ -200,7 +201,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <!-- INÍCIO BLOCO: passo 2 (família e bichinho, tudo opcional) -->
   <section class="passo" id="p2"><h2 class="pt">2. Quem vai junto? <small class="opc">opcional</small></h2>
     <p class="note">Coloque quem a criança ama: aparece no gibi com o nome. Se não escolher ninguém, só entra nas histórias que precisam de alguém (a gente pergunta na hora).</p>
-    <div class="f"><span class="lb">Adulto que acompanha nas aventuras 💛</span><div id="c-comp"></div><span class="note" id="compNote" style="display:block;margin-top:4px"></span></div>
+    <div class="f"><span class="lb">Adulto que acompanha nas aventuras 💛</span><div id="c-comp"></div><input id="compNome" type="text" maxlength="14" autocomplete="off" hidden style="margin-top:8px"><span class="note" id="compNote" style="display:block;margin-top:4px"></span></div>
   <details class="sec opt" id="secFam"><summary>Irmãos, primos e amigos <small class="opc">opcional</small><span class="sv" id="sv7"></span></summary>
     <p class="chama">💛 Coloque a família na história! Cada pessoa aparece com o nome dela.</p>
     <p class="note" style="margin:0 0 10px">Até 6 pessoas: as 4 primeiras aparecem nas cenas da história; a 5ª e a 6ª aparecem na página <b>"Minha família"</b> e no final. Toque em <b>"Mudar aparência"</b> para escolher pele, cabelo, óculos e roupa de cada uma. Se não mexer, elas aparecem do jeito padrão.</p>
@@ -321,7 +322,7 @@ function nvForma(d,cor,o={}){const id='nv'+(++NVID),w=(o.w??7)*1.55,K='#100a08';
   if(o.sh||o.hl||o.extra)s+=`<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${o.sh?`<path d="${o.sh}" fill="${nvSombra(cor,o.sa??.28)}" filter="url(#nvSuave)"/>`:''}${o.hl?`<path d="${o.hl}" fill="${nvLuz(cor)}" filter="url(#nvSuave2)"/>`:''}${o.extra||''}</g>`;
   return s}
 const nvFina=(d,w=3.2,c='#100a08')=>`<path d="${d}" stroke="${c}" stroke-width="${w*1.35}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-const nvEhMenina=L=>L.rel?['mae','vovo_f','tia','irma','amiga','prima'].includes(L.rel):L.gen?L.gen==='f':['vestido','saia','maio'].includes(L.roupa);
+const nvEhMenina=L=>L.rel?['mae','madrasta','vovo_f','tia','irma','amiga','prima'].includes(L.rel):L.gen?L.gen==='f':['vestido','saia','maio'].includes(L.roupa);
 function cabeloTrasCapa(L){
   const hc=nvCab(CCAB[L.ccab]),c=L.cabelo;let g='';
   if(c==='longo'){const HB=`M0,-162 C84,-162 146,-112 150,-30 C154,30 142,70 160,120 C170,150 168,180 182,206 C162,212 148,204 142,196 C140,214 120,222 104,214 C110,204 112,196 108,186 C96,200 78,204 62,196 L-62,196 C-78,204 -96,200 -108,186 C-112,196 -110,204 -104,214 C-120,222 -140,214 -142,196 C-148,204 -162,212 -182,206 C-168,180 -170,150 -160,120 C-142,70 -154,30 -150,-30 C-146,-112 -84,-162 0,-162Z`;
@@ -569,6 +570,8 @@ const G_ROUPA=[['Dia a dia',['camiseta','calca','regata','moletom']],['Vestidos 
 const REL={
   mae:{t:'Mamãe',tipo:'adulto',def:{cabelo:'longo',roupa:'vestido',croupa:3,ccab:1,oculos:0}},
   pai:{t:'Papai',tipo:'adulto',def:{cabelo:'curto',roupa:'camiseta',croupa:1,ccab:0,oculos:0}},
+  padrasto:{t:'Tio',lb:'Padrasto',own:1,tipo:'adulto',def:{cabelo:'curto',roupa:'camiseta',croupa:2,ccab:1,oculos:0}},
+  madrasta:{t:'Tia',lb:'Madrasta',own:1,tipo:'adulto',def:{cabelo:'chanel',roupa:'vestido',croupa:6,ccab:0,oculos:0}},
   vovo_f:{t:'Vovó',tipo:'idoso',def:{cabelo:'coque',roupa:'vestido',croupa:4,ccab:5,oculos:1}},
   vovo_m:{t:'Vovô',tipo:'idoso',def:{cabelo:'careca',roupa:'camiseta',croupa:3,ccab:5,oculos:1}},
   tio:{t:'Tio',tipo:'adulto',def:{cabelo:'curto',roupa:'camiseta',croupa:3,ccab:0,oculos:0}},
@@ -707,7 +710,7 @@ function headFront(o={},L=st){
   else{
   s=`<circle cx="${-rw+1}" cy="2" r="8" fill="${sk}" ${O}/><circle cx="${rw-1}" cy="2" r="8" fill="${sk}" ${O}/><ellipse rx="${rw}" ry="42" fill="${sk}" ${O}/>`+(NOVO?`<ellipse rx="${rw}" ry="42" fill="url(#nvLuz)"/>`:'');
   // traço novo: menina ganha cílios
-  const fem=NOVO&&(L.rel?['mae','vovo_f','tia','irma','amiga','prima'].includes(L.rel):L.gen?L.gen==='f':['vestido','saia','maio'].includes(L.roupa));
+  const fem=NOVO&&(L.rel?['mae','madrasta','vovo_f','tia','irma','amiga','prima'].includes(L.rel):L.gen?L.gen==='f':['vestido','saia','maio'].includes(L.roupa));
   if(+L.aparelho)s+=`<path d="M-46,-8 q-9,8 -2,20" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-46,-8 q-9,8 -2,20" stroke="#2b6cff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M46,-8 q9,8 2,20" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M46,-8 q9,8 2,20" stroke="#2b6cff" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   if(L.cabelo==='pelado'){} // totalmente careca: sem nenhum cabelo
   else if(L.cabelo==='careca')s+=`<path d="M-43,10 Q-50,-12 -36,-24 Q-36,-6 -28,8Z" fill="${hc}" ${O}/><path d="M43,10 Q50,-12 36,-24 Q36,-6 28,8Z" fill="${hc}" ${O}/>`;
@@ -1035,11 +1038,11 @@ const isAdult=K=>K.tipo==='adulto'||K.tipo==='idoso';
 // FIM FUNÇÃO: isAdult
 
 // INÍCIO FUNÇÃO: ageOf (idade da criança, sempre entre 2 e 10)
-const ageOf=K=>Math.min(10,Math.max(2,parseInt(K.idade,10)||6));
+const ageOf=K=>Math.min(12,Math.max(2,parseInt(K.idade,10)||6));
 // FIM FUNÇÃO: ageOf
 
 // INÍCIO FUNÇÃO: ageF (tamanho pela idade: 3 anos = 85%, 6 anos = 100%, 10 anos = 115%)
-function ageF(K){if(isAdult(K))return NOVO?1.1:1;const a=ageOf(K);return a<=6?.85+(a-3)*.05:1+(a-6)*.0375}
+function ageF(K){if(isAdult(K))return NOVO?1.1:1;const a=ageOf(K);return a<=6?.85+(a-3)*.05:a<=10?1+(a-6)*.0375:1.15+(a-10)*.025} // 11 e 12 anos: cresce mais devagar
 // FIM FUNÇÃO: ageF
 
 // INÍCIO FUNÇÃO: headF (criança pequena tem a cabeça um pouco maior em relação ao corpo)
@@ -1047,7 +1050,7 @@ const headF=K=>isAdult(K)?1:1+(6-ageOf(K))*.03;
 // FIM FUNÇÃO: headF
 
 // INÍCIO FUNÇÃO: bodyDY (quanto as pernas e o tronco crescem: adulto bem mais; criança conforme a idade)
-function bodyDY(K){const ad=isAdult(K),h=K.altura==='alto'?(ad?26:10):K.altura==='baixo'?-(ad?26:10):0;return (ad?62:Math.round((ageOf(K)-6)*4))+h+(NOVO?(ad?NV_PA:NV_PK):0)}
+function bodyDY(K){const ad=isAdult(K),h=K.altura==='alto'?(ad?26:10):K.altura==='baixo'?-(ad?26:10):0;return (ad?62:Math.round((Math.min(ageOf(K),10)-6)*4+Math.max(0,ageOf(K)-10)*3))+h+(NOVO?(ad?NV_PA:NV_PK):0)}
 // FIM FUNÇÃO: bodyDY
 
 // INÍCIO FUNÇÃO: headY (altura do centro da cabeça de alguém desenhado em x,y,s)
@@ -1088,7 +1091,7 @@ function capaPrevia(){
   return capaSVG(st.hist,0,`<text x="300" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="120" fill="#fff" opacity=".35" stroke="#1d1b3a" stroke-opacity=".25" stroke-width="3" transform="rotate(-25 300 480)">PRÉVIA</text>`);
 }
 function abrirPrevia(){
-  if((st.prod!=='kit'&&histsSel().length<(st.pac===3?3:1))||!nomeOk2()||(compPrecisa()&&!compAtual())||!honraOk()||!ngOk()){setTimeout(()=>conferir(),0);return}
+  if((st.prod!=='kit'&&histsSel().length<(st.pac===3?3:1))||!nomeOk2()||(compPrecisa()&&!compAtual())||!honraOk()||!ngOk()||!apelidoOk()){setTimeout(()=>conferir(),0);return}
   const d=document.createElement('div');d.className='pvov';
   const marca=`<text x="300" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="120" fill="#fff" opacity=".35" stroke="#1d1b3a" stroke-opacity=".25" stroke-width="3" transform="rotate(-25 300 480)">PRÉVIA</text>`;
   if(st.prod==='kit'){carregaKitBg();d.innerHTML=`<div class="pvbox"><div class="pvk">${kitPrevias()}</div><p>🎉 Prévia do convite e do painel. No kit vêm também o topo de bolo, os toppers, as tags, as bandeirinhas, a estampa da camiseta e o gibi "O Aniversário" de bônus.</p><button type="button" class="cta">💳 Quero o Kit Festa por ${real(PRECO_KIT)}</button><button type="button" class="fec">Voltar e ajustar</button></div>`}
@@ -1288,7 +1291,7 @@ const real=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
 const precoTxt=(p=PRECO_AT())=>(emPromo()?`<s>${real(PRECO_CHEIO)}</s> `:'')+real(p);
 // FIM BLOCO: preço do gibi
 const FMT=[['pdf','Livreto colorido + livreto para colorir',PRECO_1]];
-const FREL=Object.entries(REL).map(([k,r])=>[k,r.t]);
+const FREL=Object.entries(REL).map(([k,r])=>[k,r.lb||r.t]);
 
 st={prod:'gibi',kTema:'super',kIdade:'',kData:'',kHora:'',kLocal:'',kPainel:'red',pac:1,lista:[],nome:'',gen:'f',pele:1,cabelo:'longo',ccab:1,olhos:0,oculos:0,roupa:'vestido',croupa:5,hist:'',idade:'',corpo:'medio',altura:'medio',cadeira:0,aparelho:0,
   futBebe:0,timeNome:'',timeKit:'rubro',fam:[],pet:{tipo:'nenhum',nome:''},pet2:{tipo:'nenhum',nome:''},fmt:'pdf',resp:'',local:'',obs:''};
@@ -1299,13 +1302,14 @@ const nm=(list,v)=>(list.find(x=>String(x[0])===String(v))||['',''])[1];
 // FIM FUNÇÃO: nm
 
 // INÍCIO FUNÇÃO: honraOk (Dia das Mães/dos Pais: a pessoa homenageada está na família?)
-const HOMENAGEM={maes:[['mae','vovo_f','tia'],'Mamãe, Vovó ou Tia'],pais:[['pai','vovo_m','tio'],'Papai, Vovô ou Tio']};
+const HOMENAGEM={maes:[['mae','madrasta','vovo_f','tia'],'Mamãe, Madrasta, Vovó ou Tia'],pais:[['pai','padrasto','vovo_m','tio'],'Papai, Padrasto, Vovô ou Tio']};
 const honraFalta=()=>histsSel().map(h=>HOMENAGEM[h]).find(H=>H&&!st.fam.some(M=>H[0].includes(M.rel)));
 const honraOk=()=>st.prod==='kit'||!honraFalta();
+const apelidoOk=()=>st.prod==='kit'||!st.fam.some(M=>REL[M.rel]&&REL[M.rel].lb&&!String(M.nome||'').trim()); // padrasto/madrasta precisam do apelido
 const ngOk=()=>st.prod==='kit'||!histsSel().includes('crescer')||!!String(st.ngue||'').trim();
 // FIM FUNÇÃO: honraOk
 // INÍCIO FUNÇÃO: companhia (quem vai junto nas aventuras: o 1º adulto da família; nada é inventado)
-const COMP_OPC=[['mae','Mamãe'],['pai','Papai'],['vovo_f','Vovó'],['vovo_m','Vovô'],['tia','Tia'],['tio','Tio']];
+const COMP_OPC=[['mae','Mamãe'],['pai','Papai'],['padrasto','Padrasto'],['madrasta','Madrasta'],['vovo_f','Vovó'],['vovo_m','Vovô'],['tia','Tia'],['tio','Tio']];
 const COMP_OPC0=[...COMP_OPC,['','Ninguém']];
 // histórias que não mostram ninguém da família quando a mãe não escolhe (as outras precisam de um adulto escolhido)
 const SEM_ADULTO=new Set(['bagunca','capitao','barao','coragem','aniver','estrela','dino','mar','escola','natal','pascoa','criancas','carnaval','junina','saci','inclusao','indep','professor','arvore','figuras','dentes','comida','tarefas']);
@@ -1397,7 +1401,7 @@ function capaFundo(k,gn){
 const HIST_BANHO=new Set(['praia','mar','natacao','ferias']);
 function banhoDe(K){
   if(!K||K.shirt||K.gm||K.polo||K.folhas||K.umaPerna||K.noBanho||K.tipo==='bebe')return K; // personagens com roupa própria (salva-vidas, motorista...) não trocam
-  const ad=isAdult(K),fem=K.rel?['mae','vovo_f','tia','irma','amiga'].includes(K.rel):K.gen?K.gen==='f':['vestido','saia'].includes(K.roupa);
+  const ad=isAdult(K),fem=K.rel?['mae','madrasta','vovo_f','tia','irma','amiga'].includes(K.rel):K.gen?K.gen==='f':['vestido','saia'].includes(K.roupa);
   const cor=CROUPA[K.croupa]||'#2b6cff',pele=PELE[K.pele];
   if(fem)return {...K,roupa:'maio',shirt:cor,calca:pele,barefoot:true,canga:ad,sleeve:null};
   return {...K,roupa:ad?'regata':'camiseta',shirt:cor,shorts:ad?'#2a9d8f':'#ff8c42',calca:pele,barefoot:true,bermudaPraia:true};
@@ -1515,7 +1519,7 @@ function draw(){
   $('petNome2').hidden=st.pet2.tipo==='nenhum';
   {const T=[['p','Pequeno'],['m','Médio'],['g','Grande']];
    $('f-petlook').hidden=st.pet.tipo==='nenhum';$('f-pet2look').hidden=st.pet.tipo==='nenhum'||st.pet2.tipo==='nenhum';
-   $('c-comp').innerHTML=chAll('comp',COMP_OPC0,compAtual());$('compNote').textContent=compAtual()?'Essa pessoa acompanha a criança nas histórias.':'Ninguém escolhido: a criança vive a aventura sozinha nas histórias que permitem.';
+   $('c-comp').innerHTML=chAll('comp',COMP_OPC0,compAtual());{const cr=compAtual(),cn=$('compNome'),M=st.fam.find(x=>x.rel===cr);cn.hidden=!(REL[cr]&&REL[cr].lb);if(!cn.hidden){cn.placeholder=cr==='padrasto'?'Como a criança chama ele? (ex.: Tio Carlos, Pai)':'Como a criança chama ela? (ex.: Tia Ana, Mãe)';if(document.activeElement!==cn)cn.value=M&&M.nome||''}}$('compNote').textContent=compAtual()?'Essa pessoa acompanha a criança nas histórias.':'Ninguém escolhido: a criança vive a aventura sozinha nas histórias que permitem.';
    {const fa=$('f-adulto');if(fa){fa.hidden=!(st.prod!=='kit'&&compPrecisa()&&!compAtual());if(!fa.hidden)$('c-comp2').innerHTML=chAll('comp',COMP_OPC,'')}}
    if(st.pet.tipo!=='nenhum'){$('c-pettam').innerHTML=chAll('pettam',T,st.pet.tam||'m');$('c-petcor').innerHTML=petSw('petcor',st.pet)}
    if(st.pet2.tipo!=='nenhum'){$('c-pet2tam').innerHTML=chAll('pet2tam',T,st.pet2.tam||'m');$('c-pet2cor').innerHTML=petSw('pet2cor',{...st.pet2,cor:st.pet2.cor||(st.pet2.tipo==='gato'?'preto':'manchado')})}}
@@ -1552,7 +1556,7 @@ const KITS={faixa:{n:'Branco com faixa diagonal preta',p:'url(#tmFaixa)',sh:'#11
 const isBaby=()=>['bebe','heroi','futebolbb','centralbb'].includes(st.hist);
 const PROF_LIST=[['professor','🍎 Professor(a)']];
 const PROF_NOTA={professor:'Seu filho vira professor(a) mirim por um dia, na escola dessa pessoa.'};
-const GM_QUEM=[['mae','Mamãe'],['pai','Papai'],['tia','Tia'],['tio','Tio'],['vovo_f','Vovó'],['vovo_m','Vovô']];
+const GM_QUEM=[['mae','Mamãe'],['pai','Papai'],['padrasto','Padrasto'],['madrasta','Madrasta'],['tia','Tia'],['tio','Tio'],['vovo_f','Vovó'],['vovo_m','Vovô']];
 const isCen=()=>['central','centralbb'].includes(st.hist);
 const isFut=()=>['futebol','futebolbb'].includes(st.hist);
 const isTime=()=>isFut()||['volei','basquete'].includes(st.hist);
@@ -1783,6 +1787,7 @@ function conferir(whats=false){
     const H=honraFalta();
     if(H){falta.push(`quem será homenageado (escolha ${H[1]} em "Quem vai junto")`);campos.push('c-comp')}
   }
+  {const E=st.fam.find(M=>REL[M.rel]&&REL[M.rel].lb&&!String(M.nome||'').trim());if(E){falta.push(`como a criança chama ${E.rel==='padrasto'?'o padrasto':'a madrasta'}`);campos.push(E===st.fam.find(x=>x.rel===compAtual())?'compNome':'fam')}}
   if(!ngOk()){falta.push('o nome de guerra (sobrenome)');campos.push('ngue')}
   if(whats&&!st.resp.trim()){falta.push('o seu nome');campos.push('resp')}
   draw();
@@ -1972,7 +1977,8 @@ document.querySelector('main').addEventListener('input',e=>{
     // enquanto a mãe não tocar em Menino/Menina, o formulário sugere pelo nome (José → menino, Ana → menina)
     const gp=genManual?null:adivinhaGen(st.nome);
     if(gp){if(gp!==st.gen)trocaGen(gp);const ga=document.getElementById('genAuto');ga.hidden=false;ga.innerHTML=`✓ Marcamos <b>${gp==='m'?'menino':'menina'}</b> pelo nome. Se não for, é só tocar acima.`}else if(!genManual)document.getElementById('genAuto').hidden=true}
-  if(t.id==='idade'){const a=parseInt(t.value,10);st.idade=isNaN(a)?'':Math.max(2,Math.min(10,a))}
+  if(t.id==='idade'){const a=parseInt(t.value,10);st.idade=isNaN(a)?'':Math.max(2,Math.min(12,a))}
+  if(t.id==='compNome'){const M=st.fam.find(x=>x.rel===compAtual());if(M)M.nome=t.value}
   if(t.id==='petNome')st.pet.nome=t.value;
   if(t.id==='petNome2')st.pet2.nome=t.value;
   if(t.id==='timeNome')st.timeNome=t.value;
